@@ -48,7 +48,7 @@ echo.
 echo NOT: Claude Code icin ucretli bir Claude aboneligi (Pro, Max, Team...) ya da
 echo Anthropic Console hesabi gerekir. Ucretsiz claude.ai plani yetmez.
 echo.
-echo Giristen sonra: baslat.bat dosyasina cift tikla.
+echo Giristen sonra: Tavren.exe (ya da baslat.bat) dosyasina cift tikla.
 goto son
 
 :yolhata

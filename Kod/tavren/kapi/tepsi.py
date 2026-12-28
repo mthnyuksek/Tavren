@@ -3,6 +3,8 @@
 Panelin kendisi `yonetim.calistir`, tek kopya kilidi `baslatici.TekKopya`, kasalar `KasaYonetimi`: burada yalnızca tepsi
 simgesi, panelin uygulama penceresinde (Edge/Chrome `--app`) açılması ve penceresiz günlük var. Ek paket yok (ctypes).
 
+- `--sohbet` (dağıtım paketi): pencerede yönetim paneli yerine etkin kasanın sohbeti açılır. Pencere kapanınca
+  sunucu ve simge kalır; ikinci açılış yeni kopya başlatmaz, çalışana pencereyi açtırır.
 - Durdur: kapı + listedeki kasalar durur, panel ve simge kalır.
 - Çıkış: aynı durdurma, ardından panel kapanır. Durdurulamayan kasa varsa söylenir ve çıkılmaz (arkada süreç kalmasın).
 - Çıktı ve hatalar: `%LOCALAPPDATA%/Tavren/Loglar/yonetim_paneli.log`.
@@ -177,7 +179,7 @@ class Tepsi:
         # Görünmez ama üst düzey pencere: yalnızca-ileti penceresi TaskbarCreated yayınını almaz.
         self.hwnd = u.CreateWindowExW(0, "AsistanTepsi", BASLIK, 0, 0, 0, 0, 0, None, None, ornek, None)
         if self.hwnd:
-            simge = s.ExtractIconW(ornek, sys.executable, 0) or u.LoadIconW(None, 32512)  # IDI_APPLICATION
+            simge = s.ExtractIconW(ornek, os.environ.get("TAVREN_IKON") or sys.executable, 0) or u.LoadIconW(None, 32512)  # IDI_APPLICATION
             self._veri = Veri(cbSize=ctypes.sizeof(Veri), hWnd=self.hwnd, uID=1, uCallbackMessage=self.GERI,
                               hIcon=simge, szTip=self.ipucu[:127])
             if not self._simge(0):  # NIM_ADD (oturum açılışında Gezgin hazır değilse TaskbarCreated'da eklenir)
@@ -206,13 +208,19 @@ async def kasalari_durdur(kasalar, deneme: int = 3) -> list[str]:
     return kalan
 
 
-async def calistir(klasor: Path, port: int | None, kilit: baslatici.TekKopya, pencere: bool = True) -> None:
+async def calistir(klasor: Path, port: int | None, kilit: baslatici.TekKopya, pencere: bool = True,
+                   sohbet: bool = False) -> None:
     from tavren.kapi import yonetim
     dongu, hazir, kutu, sira = asyncio.get_running_loop(), asyncio.Event(), [], asyncio.Lock()
 
     async def ac() -> None:
         await hazir.wait()
         await asyncio.to_thread(kutu[0].tarayici_ac)
+
+    async def sohbet_ac() -> None:
+        await hazir.wait()
+        if not await kutu[0].sohbet_ac():
+            await ac()  # açılacak kasa yok ya da açılamadı: durum yönetim panelinde görünür
 
     async def durdur(cik: bool) -> None:
         await hazir.wait()  # açılışta başlatılan kasalar da sayılsın
@@ -235,17 +243,28 @@ async def calistir(klasor: Path, port: int | None, kilit: baslatici.TekKopya, pe
                                 and log.error("Tepsi komutu başarısız", exc_info=g.exception()))
         return calis
 
-    tepsi = await asyncio.to_thread(Tepsi, BASLIK, [("Paneli uygulama olarak aç", gonder(ac)),
-                                                    ("Durdur", gonder(durdur, False)),
-                                                    ("Çıkış", gonder(durdur, True))])
+    ogeler = [("Paneli uygulama olarak aç", gonder(ac)), ("Durdur", gonder(durdur, False)),
+              ("Çıkış", gonder(durdur, True))]
+    if sohbet:  # ilk öğe çift tıklamadır
+        ogeler.insert(0, ("Sohbeti aç", gonder(sohbet_ac)))
+    tepsi = await asyncio.to_thread(Tepsi, BASLIK, ogeler)
+
+    async def ilk_pencere() -> None:
+        await sohbet_ac()
+        tepsi.bildir("Pencereyi kapatsan da Tavren çalışır. Kapatmak için bu simgeye sağ tık → Çıkış.")
+
+    ilk = asyncio.create_task(ilk_pencere()) if sohbet and pencere else None
     try:
-        await yonetim.calistir(klasor, port, hazir=hazir, tarayici=pencere, kilit=kilit, acilistakiler=True,
-                               yonetim_kutusu=kutu, konsol=False, pencere_ac=pencere_ac)
+        await yonetim.calistir(klasor, port, hazir=hazir, tarayici=pencere and not sohbet, kilit=kilit,
+                               acilistakiler=True, yonetim_kutusu=kutu, konsol=False, pencere_ac=pencere_ac)
     finally:
+        if ilk is not None:
+            ilk.cancel()
         await asyncio.to_thread(tepsi.kapat)
 
 
-def kilidi_al_ya_da_ac(klasor: Path, pencere: bool = True, sure: float = 20.0) -> baslatici.TekKopya | None:
+def kilidi_al_ya_da_ac(klasor: Path, pencere: bool = True, sure: float = 20.0,
+                       sohbet: bool = False) -> baslatici.TekKopya | None:
     """Tek kopya: kilit alınırsa onu döndürür; başka kopya çalışıyorsa onun panelini açtırıp None döndürür."""
     kilit, son = baslatici.TekKopya(klasor), time.monotonic() + sure
     while True:
@@ -257,7 +276,8 @@ def kilidi_al_ya_da_ac(klasor: Path, pencere: bool = True, sure: float = 20.0) -
         if (bilgi := baslatici.calisan_kopya(klasor)) is not None:
             ctypes.windll.user32.AllowSetForegroundWindow(-1)  # panel penceresi öne gelebilsin
             try:
-                baslatici.denetim_istegi(bilgi, "ac", zaman_asimi=15)
+                # Sohbet kapalı kasayı önce başlatır: cevap daha geç gelebilir.
+                baslatici.denetim_istegi(bilgi, "ac", {"sohbet": sohbet}, zaman_asimi=90 if sohbet else 15)
                 log.info("Zaten çalışıyor (port %s); paneli açıldı.", bilgi["port"])
                 return None
             except (OSError, ValueError) as e:
@@ -279,12 +299,13 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--klasor", type=Path, help="kapı klasörü (varsayılan: yapılandırma klasörü)")
         p.add_argument("--port", type=int)
         p.add_argument("--tarayicisiz", action="store_true", help="panel penceresi açma (oturum açılışı)")
+        p.add_argument("--sohbet", action="store_true", help="yönetim paneli yerine etkin kasanın sohbetini aç")
         a = p.parse_args(argv)
         klasor = a.klasor.expanduser().resolve() if a.klasor else varsayilan_klasor()
         platform.konsol_python()  # kasaları başlatacak Python yoksa en başta söyle
-        kilit = kilidi_al_ya_da_ac(klasor, not a.tarayicisiz)
+        kilit = kilidi_al_ya_da_ac(klasor, not a.tarayicisiz, sohbet=a.sohbet)
         if kilit is not None:
-            asyncio.run(calistir(klasor, a.port, kilit, not a.tarayicisiz))
+            asyncio.run(calistir(klasor, a.port, kilit, not a.tarayicisiz, a.sohbet))
         return 0
     except Exception as e:  # noqa: BLE001 (konsol yok: her hata günlüğe + ileti kutusuna)
         log.exception("Açılamadı")

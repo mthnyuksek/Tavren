@@ -6,6 +6,12 @@ dosyalarınla çalışır. Telefonundan da kullanabilirsin.
 **Gerekenler:** Windows 10 ya da 11, internet, **ücretli bir Claude aboneliği** (Pro, Max, Team...) ya da Anthropic
 Console hesabı. Ücretsiz claude.ai hesabı yetmez.
 
+## Kısa yol: Tavren.exe
+Zip'i ayıkla (aşağıdaki 0. adım) ve klasördeki `Tavren.exe` dosyasına çift tıkla. Python ya da Claude Code eksikse
+sorar ve kurar, ilk kurulumu yapar ve sohbeti kendi penceresinde açar. Claude girişi (3. adım) yine bir kez gerekir.
+Pencereyi kapatsan da Tavren saatin yanındaki simgede çalışmaya devam eder; `Tavren.exe`'yi yeniden açmak ikinci bir
+kopya başlatmaz, yalnızca pencereyi açar. Zip'inde `Tavren.exe` yoksa ya da elle ilerlemek istersen:
+
 ## Kurulum (bir kez, sırayla)
 
 **0. Zip'i aç.** `Tavren.zip` dosyasına sağ tık → **Tümünü ayıkla** → kalıcı bir yer seç (ör. Belgeler). Zip'in

@@ -122,3 +122,32 @@ def test_kilitli_ama_cevapsiz_kopya_hata_verir(tmp_path):
         assert tepsi.kilidi_al_ya_da_ac(tmp_path, pencere=False) is None
     finally:
         k.birak()
+
+
+def test_sohbet_penceresi_ve_ikinci_acilis(yonetim_ortami, tmp_path, monkeypatch):  # noqa: F811
+    """`--sohbet`: kasanın paneli (yönetim paneli değil) açılır; ikinci açılış yeni sunucu başlatmaz."""
+    y = yonetim_ortami
+    k = kasa_kur(tmp_path, "Kasa", bos_port())
+    y.kasa_ekle(str(k.kok), None, False)  # açılışta işaretli değil: sohbet yine de başlatır
+    h = y.kasa_hedefi(str(k.kok))
+    acilan, simgeler, asil = [], [], tepsi.Tepsi
+    monkeypatch.setattr(tepsi, "pencere_ac", acilan.append)
+    monkeypatch.setattr(tepsi, "Tepsi", lambda *a: simgeler.append(asil(*a)) or simgeler[-1])
+    kilit = tepsi.kilidi_al_ya_da_ac(y.klasor)
+    ana = threading.Thread(target=lambda: asyncio.run(tepsi.calistir(y.klasor, None, kilit, sohbet=True)))
+    ana.start()
+    sohbet_adresi = f"http://localhost:{h.port}/?bilet="
+    try:
+        assert bekle(lambda: len(acilan) == 1) and acilan[0].startswith(sohbet_adresi)
+        pidler = y.durum(h)["pidler"]
+        assert tepsi.kilidi_al_ya_da_ac(y.klasor, sohbet=True) is None
+        assert len(acilan) == 2 and acilan[1].startswith(sohbet_adresi) and acilan[1] != acilan[0]
+        assert y.durum(h)["pidler"] == pidler
+        t = simgeler[0]
+        _gonder(t, 0x0111, t.ILK + 1)                            # Paneli uygulama olarak aç
+        assert bekle(lambda: len(acilan) == 3, 10) and acilan[2].startswith("http://127.0.0.1:")
+    finally:
+        _gonder(simgeler[0], 0x0111, simgeler[0].ILK + 3)        # Çıkış
+        ana.join(40)
+        kilit.birak()
+    assert not ana.is_alive() and y.durum(h)["pidler"] == []

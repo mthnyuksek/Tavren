@@ -17,6 +17,18 @@ Tavren is a self-hosted personal assistant that runs on your own computer.
 - Mods that add new abilities, including ones the assistant writes itself
 - Asks for your approval before sensitive actions and keeps an activity log
 
+## Download and install (Windows 10/11)
+
+1. Download `Tavren.zip` from the [Releases](../../releases) page.
+2. Right click it, choose **Extract All**, and pick a permanent folder. Do not run it from inside the zip.
+3. Double click `Tavren.exe`. If Python 3.11+ or Claude Code is missing it offers to install them, then sets itself up
+   and opens in its own window.
+4. Chat needs a signed-in Claude Code (paid Claude plan or Console account): run `claude` once in a terminal and sign
+   in.
+
+The exe is not code signed, so Windows SmartScreen may warn you: **More info** → **Run anyway**. Closing the window
+keeps Tavren running in the system tray; right click the icon to quit. The setup windows are currently in Turkish.
+
 ## License
 
 License: MIT

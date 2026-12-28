@@ -34,7 +34,7 @@ import webbrowser
 from pathlib import Path
 from typing import Any
 
-from tavren.cekirdek import kisitlama, yapilandirma
+from tavren.cekirdek import kisitlama, platform, yapilandirma
 from tavren.cekirdek.ayarlar import AyarHatasi
 from tavren.istemciler.panel import bilet
 from tavren.istemciler.panel.http import Cevap, HttpHatasi, Istek, Yonlendirici, baslat
@@ -181,6 +181,30 @@ class Yonetim:
             (self.pencere_ac or webbrowser.open)(url)
         return url
 
+    async def sohbet_ac(self) -> bool:
+        """Etkin kasanın (yoksa listedeki ilk kasanın) sohbet panelini uygulama penceresinde açar; kapalıysa
+        başlatır. Açılacak kasa yoksa ya da açılamazsa False."""
+        def ac() -> bool:
+            etkin = yapilandirma.etkin_kasa()
+            for kok in [*([str(etkin)] if etkin else []), *(k["kok"] for k in self.kasalar.liste()["kasalar"])]:
+                try:
+                    h = self.kasalar.kasa_hedefi(kok)
+                except (YonetimHatasi, HesapHatasi, OSError) as e:
+                    log.warning("Kasa okunamadı: %s (%s)", kok, e)
+                    continue
+                try:
+                    port = self.kasalar.acik_olsun(h)
+                except (YonetimHatasi, HesapHatasi, OSError) as e:
+                    log.warning("Sohbet açılamadı: %s (%s)", kok, e)
+                    return False
+                pencere = self.pencere_ac
+                if pencere is None and platform.WINDOWS:  # tepsisiz kopya (oturum açılışı): yine uygulama penceresi
+                    from tavren.kapi.tepsi import pencere_ac as pencere
+                (pencere or webbrowser.open)(bilet.adres(Path(h.kok) / "Sistem", port))
+                return True
+            return False
+        return await asyncio.to_thread(ac)
+
     async def _denetim(self, i: Istek) -> Cevap:
         if i.yontem != "POST" or not self.denetim_anahtari:
             raise HttpHatasi(404, "Bulunamadı.")
@@ -188,7 +212,8 @@ class Yonetim:
             raise HttpHatasi(403, "Denetim anahtarı yanlış.")
         islem = i.yol.removeprefix("/_denetim/")
         if islem == "ac":
-            await asyncio.to_thread(self.tarayici_ac)
+            if not ((i.json() if i.govde else {}).get("sohbet") and await self.sohbet_ac()):
+                await asyncio.to_thread(self.tarayici_ac)
             return Cevap.json({"tamam": True})
         if islem == "durum":
             return Cevap.json({"tamam": True, "pid": os.getpid(), "port": self.port})

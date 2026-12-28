@@ -3,7 +3,9 @@ rem Tavren: ilk calistirmada kurar, sonra yonetim panelini sistem tepsisinde aca
 setlocal
 cd /d "%~dp0"
 set "PY=.venv\Scripts\python.exe"
-if exist ".venv\kuruldu" goto calistir
+rem Klasor tasinmis ya da Python kaldirilmissa kurulum yenilenir.
+if exist ".venv\kuruldu" "%PY%" -P -c "import tavren" >nul 2>nul && goto calistir
+del ".venv\kuruldu" >nul 2>nul
 
 echo Ilk kurulum yapiliyor...
 set "TEMEL="
@@ -14,7 +16,7 @@ if not defined TEMEL (
   echo Python 3.11 ya da yenisi bulunamadi: https://www.python.org/downloads/
   goto hata
 )
-if not exist "%PY%" %TEMEL% -m venv .venv || goto hata
+"%PY%" -c "" >nul 2>nul || %TEMEL% -m venv --clear .venv || goto hata
 "%PY%" -m pip install --disable-pip-version-check -r requirements.txt || goto hata
 echo tamam> ".venv\kuruldu"
 
@@ -36,11 +38,11 @@ goto ac
 "%PY%" -m tavren yonetim kasa ekle "%ASISTAN_YENI_KASA%" --acilista || goto hata
 
 :ac
-start "" ".venv\Scripts\pythonw.exe" -m tavren.kapi.tepsi
+start "" ".venv\Scripts\pythonw.exe" -m tavren.kapi.tepsi %*
 exit /b 0
 
 :hata
 echo.
-echo Kurulum tamamlanamadi.
+echo Kurulum tamamlanamadi. Internet baglantini kontrol edip yeniden dene.
 pause
 exit /b 1

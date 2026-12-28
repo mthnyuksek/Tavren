@@ -1,6 +1,8 @@
 """Başkasına verilebilecek paketi hazırlar → Uygulamalar/Tavren_Paylasim_<tarih>/ (klasör + zip).
 
-Kullanım:  python Kod/paketleme/paylasim_derle.py [hedef_klasor] [--yenile]
+Kullanım:  python Kod/paketleme/paylasim_derle.py [hedef_klasor] [--yenile] [--exe]
+
+- `--exe`: ince başlatıcı Tavren.exe'yi derleyip (launcher_build.py, içi ayrıca denetlenir) pakete koyar.
 
 - Uygulama kodu yalnızca **git'in izlediği** dosyalardan alınır (yedek, önbellek, yerel dosya giremez).
 - Kasaya özel yerleşik modlar (OZEL_MODLAR) pakete girmez.
@@ -87,7 +89,7 @@ def denetle(icerik: dict[str, bytes]) -> list[str]:
 
 
 def main() -> None:
-    argumanlar = [a for a in sys.argv[1:] if a != "--yenile"]
+    argumanlar = [a for a in sys.argv[1:] if a not in ("--yenile", "--exe")]
     yenile = "--yenile" in sys.argv
     hedef = Path(argumanlar[0]) if argumanlar else PROJE.parent / f"Tavren_Paylasim_{date.today():%Y-%m-%d}"
     uretilen = {"Tavren", "Tavren.zip", "Asistan", "Asistan.zip", "icerik.txt"}
@@ -96,6 +98,9 @@ def main() -> None:
     icerik = dosyalar()
     if sorunlar := denetle(icerik):
         raise SystemExit("Paket ÜRETİLMEDİ:\n  " + "\n  ".join(sorunlar))
+    if "--exe" in sys.argv:  # derlenmiş dosya: metin taraması yerine launcher_build.verify denetler
+        from launcher_build import build
+        icerik["Tavren.exe"] = build().read_bytes()
     klasor = hedef / "Tavren"
     for eski in (klasor, hedef / "Asistan"):  # --yenile: eski dosya (ve eski adlı paket) kalmasın
         if eski.exists():
