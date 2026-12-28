@@ -59,7 +59,8 @@ def _kisisel_kaliplar() -> dict[str, str]:
 
 def dosyalar() -> dict[str, bytes]:
     """Pakete girecek {göreli yol: içerik}."""
-    if _git("status", "--porcelain", "--", "Kod/tavren", "Kod/asistan.py", "Kod/pyproject.toml", "Kod/paketleme").strip():
+    if _git("status", "--porcelain", "--", "LICENSE", "Kod/tavren", "Kod/asistan.py", "Kod/pyproject.toml",
+            "Kod/paketleme").strip():
         raise SystemExit("Kod'da commit edilmemiş değişiklik var; önce commit at.")
     sonuc = {}
     for yol in _git("ls-files", "-z", "Kod/tavren").split("\0"):
@@ -71,6 +72,7 @@ def dosyalar() -> dict[str, bytes]:
         sonuc[goreli] = (KOD / goreli).read_bytes()
     sonuc["asistan.py"] = (KOD / "asistan.py").read_bytes()  # eski paket adı: modlar onu import eder
     sonuc["pyproject.toml"] = (KOD / "pyproject.toml").read_bytes()
+    sonuc["LICENSE"] = (PROJE / "LICENSE").read_bytes()
     sonuc["README.md"] = (SABLON / "README.md").read_bytes()
     sonuc["requirements.txt"] = (SABLON / "requirements.txt").read_bytes()
     sonuc["ModOlusturma.md"] = (SABLON / "ModOlusturma.md").read_bytes()
@@ -81,9 +83,12 @@ def dosyalar() -> dict[str, bytes]:
 
 def denetle(icerik: dict[str, bytes]) -> list[str]:
     sorunlar = [f"yasak dosya: {y}" for y in icerik if YASAK_AD.search(y)]
-    kaliplar = {ad: re.compile(k) for ad, k in {**GIZLI, **_kisisel_kaliplar()}.items()}
+    gizli = {ad: re.compile(k) for ad, k in GIZLI.items()}
+    kisisel = {ad: re.compile(k) for ad, k in _kisisel_kaliplar().items()}
     for yol, veri in icerik.items():
         metin = veri.decode("utf-8", errors="ignore")
+        # LICENSE telif sahibinin adını bilerek taşır: orada yalnızca anahtar aranır.
+        kaliplar = gizli if yol == "LICENSE" else gizli | kisisel
         sorunlar += [f"{ad} → {yol}" for ad, k in kaliplar.items() if k.search(metin)]
     return sorunlar
 

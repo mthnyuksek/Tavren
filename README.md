@@ -19,6 +19,8 @@ Tavren is a self-hosted personal assistant that runs on your own computer.
 
 ## Download and install (Windows 10/11)
 
+Current version: 1.0.0
+
 1. Download `Tavren.zip` from the [Releases](../../releases) page.
 2. Right click it, choose **Extract All**, and pick a permanent folder. Do not run it from inside the zip.
 3. Double click `Tavren.exe`. If Python 3.11+ is missing it offers to install it, then sets itself up and opens in its

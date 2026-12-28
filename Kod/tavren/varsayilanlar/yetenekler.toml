@@ -19,9 +19,9 @@ yapabildiklerin = [
 
 # Yalnızca BU sürümün yenilikleri (kısa). Ayrıntı ve sürüm geçmişi: varsayilanlar/skiller/uygulama-bilgisi.md
 yeni = [
-    "v0.31.0: Panelin yeni görünümü (yeni kurulumlarda varsayılan); Ayarlar → Arayüz → Görünüm'den Eski seçilebilir.",
-    "Telefondan bağlanma sihirbazı: Ayarlar → Erişim → Telefondan bağlan (bilgisayarda açılır; Tailscale, QR).",
-    "Mod ekleme: Ayarlar → Modlar → Mod ekle (klasör ya da zip); onaylanmadan çalışmaz.",
+    "v1.0.0: Claude şart değil; sohbet bağlantısı Ayarlar → Modeller'den seçilir. Kurulum dosyaları paketin setup klasöründe.",
+    "Tavren.exe ile başlatma; sohbet uygulama penceresinde açılır.",
+    "Sohbet panelinden kasa değiştirme düğmesi.",
 ]
 
 [[eksik]]

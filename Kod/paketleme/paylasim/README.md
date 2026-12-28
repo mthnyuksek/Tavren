@@ -1,5 +1,7 @@
 # Tavren
 
+Sürüm 1.0.0 · Lisans: MIT (`LICENSE` dosyası)
+
 Kendi bilgisayarında çalışan kişisel yapay zekâ asistanı. Sohbet eder, konuştuklarını hatırlar, hatırlatma kurar,
 dosyalarınla çalışır. Telefonundan da kullanabilirsin.
 

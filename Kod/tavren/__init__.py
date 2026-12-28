@@ -1,3 +1,3 @@
 """Asistan — modelden bağımsız kişisel yapay zekâ asistanı."""
 
-__version__ = "0.31.0"
+__version__ = "1.0.0"
