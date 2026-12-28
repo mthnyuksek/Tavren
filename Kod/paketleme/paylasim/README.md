@@ -37,7 +37,7 @@ Bilgisayarda panelde **Ayarlar → Erişim → Telefondan bağlan**:
 1. Bir panel şifresi belirle.
 2. "Tailscale'i kur" (ücretsiz bir güvenli bağlantı programı), Windows onayına "Evet" de.
 3. Google, Microsoft ya da Apple hesabınla giriş yap.
-4. "Bağlantıyı kur"a bas.
+4. Bağlantı kendiliğinden kurulur (kurulmazsa "Bağlantıyı kur"a bas).
 5. Telefona **Tailscale** uygulamasını indir, **aynı hesapla** gir, ekrandaki kare kodu (QR) kamerayla okut.
 
 Adres yalnızca senin cihazlarına açıktır. Bilgisayar ve Tavren açık olmalı.

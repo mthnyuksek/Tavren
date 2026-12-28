@@ -17,11 +17,15 @@ from tavren.cekirdek.orkestrator import Orkestrator
 from tavren.istemciler.panel import http
 from tavren.istemciler.panel.api import PanelApi
 from tavren.istemciler.panel.erisim import Erisim
+from tavren.istemciler.panel.telefon import otomatik_izinli
 from tavren.istemciler.telegram.bot import bot_kur
 from tavren.kapi import arka_uc
 from tavren.saglayicilar.temel import SaglayiciHatasi
 
 log = logging.getLogger(__name__)
+
+TELEFON_DENEME = 12       # Tailscale hazır olana kadar (oturum açılışı)
+TELEFON_ARALIK = 10.0
 
 
 class PanelHatasi(Exception):
@@ -39,6 +43,24 @@ def _yerel_adres(adres: str) -> bool:
         return ipaddress.ip_address(adres).is_loopback
     except ValueError:
         return False
+
+
+async def telefona_ac(api: PanelApi, adres: str, bilgi=print) -> None:
+    """Sahibin öbür cihazları için `tailscale serve` (yalnızca tailnet). Hesap ve panel şifresi yoksa açılmaz."""
+    # serve 127.0.0.1'e yönlendirir: panel başka bir ağ adresine bağlıysa oraya ulaşamaz.
+    if not (_yerel_adres(adres) or adres == "0.0.0.0"):
+        return
+    for _ in range(TELEFON_DENEME):
+        if not (otomatik_izinli() and api.ork.ayarlar.al("panel.telefon_otomatik") and api.erisim.sifre_var
+                and arka_uc.bagli_mi(api.kasa.sistem)):
+            return
+        sonuc = await asyncio.to_thread(api.telefon.otomatik_bagla, api.port)
+        if sonuc is not None:
+            if sonuc:
+                bilgi(sonuc)
+            return
+        await asyncio.sleep(TELEFON_ARALIK)
+    bilgi("Telefondan erişim açılmadı: Tailscale yanıt vermiyor; Tailscale'i açıp paneli yeniden başlat.")
 
 
 async def calistir(kasa: Kasa, adres: str | None = None, port: int | None = None,
@@ -80,12 +102,14 @@ async def calistir(kasa: Kasa, adres: str | None = None, port: int | None = None
             await ork.baslat()
     except Exception:
         log.exception("Ön ısıtma başarısız")
+    telefon = asyncio.create_task(telefona_ac(api, adres, bilgi))
     if hazir is not None:
         hazir.set()
     try:
         async with sunucu:
             await sunucu.serve_forever()
     finally:
+        telefon.cancel()
         if tg is not None:
             await tg.kapat()
         await api.kapat()

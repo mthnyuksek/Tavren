@@ -337,6 +337,9 @@ _tanimla("panel.adres", "127.0.0.1", "Panel",
          "Değişiklik panel yeniden açılınca geçerli.")
 _tanimla("panel.port", 8765, "Panel", "Panelin portu. Değişiklik panel yeniden açılınca geçerli.",
          min=1024, max=65535)
+_tanimla("panel.telefon_otomatik", True, "Panel",
+         "Panel açılırken, kasanın hesabı ve panel şifresi varsa ve Tailscale bağlıysa telefon bağlantısı "
+         "kendiliğinden kurulur (yalnızca kendi Tailscale cihazların; internete açılmaz).")
 _tanimla("panel.tunel_portu", "443", "Panel",
          "Tailscale tünelinin https portu. Aynı bilgisayarda birden fazla kasa internete açılacaksa her kasaya "
          "farklı port ver: 443 (adres portsuz), 8443, 10000 (adres https://...ts.net:8443). asistan tunel ac ile geçerli olur.",
@@ -408,7 +411,7 @@ _tanimla("ses.dil", "tr", "Ses", "Konuşma dili (Whisper dil kodu). Boş = kendi
 _tanimla("ses.konusma", True, "Ses",
          "Asistan istenince sesli cevap gönderebilsin (\"bunu sesli gönder\"). Sesi bu bilgisayarda Piper üretir.")
 _tanimla("ses.konusma_motoru", "piper", "Ses",
-         "Ses üretme motoru. piper: Sesler/ klasöründeki Piper sesi (Asistan'nın kendi sesi).")
+         "Ses üretme motoru. piper: Sesler/ klasöründeki Piper sesi.")
 _tanimla("ses.konusma_sesi", "", "Ses",
          "Kullanılacak ses: kasadaki Sesler/ klasöründeki bir .onnx modelinin adı. Boş = ilk bulunan.")
 _tanimla("ses.konusma_hizi", 1.0, "Ses", "Konuşma hızı (1 = normal).", min=0.5, max=2.0)

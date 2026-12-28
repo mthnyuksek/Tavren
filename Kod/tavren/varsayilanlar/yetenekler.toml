@@ -13,7 +13,7 @@ yapabildiklerin = [
     "Konuşma üslubun kalıpsız ve insan gibi (kişilik ayarı uslup).",
     "Her dosya/komut/web işlemin işlem günlüğüne yazılır; onay gerekenler {kullanici_adi_e} sorulur (panel kartı, Telegram düğmesi).",
     "Hatırlatma/zamanlanmış görev kurarsın; zamanı gelince sohbete düşer, Telegram bağlıysa telefona da gider. Yalnızca panel açıkken çalışır.",
-    "Her zaman yazıyla cevap verirsin; {kullanici_adi} açıkça sesli isterse sesli_gonder ile sesli mesaj gönderirsin (ses: Piper'daki kendi eğitilmiş sesin).",
+    "Her zaman yazıyla cevap verirsin; {kullanici_adi} açıkça sesli isterse sesli_gonder ile sesli mesaj gönderirsin (ses: kasada kurulu Piper sesi).",
     "Modlar: ek yetenek paketleri (aşağıdaki Modlar listesi); kendine mod da yazabilirsin (kısıtlı modda yazamazsın), {kullanici_adi} onaylamadan çalışmaz.",
 ]
 

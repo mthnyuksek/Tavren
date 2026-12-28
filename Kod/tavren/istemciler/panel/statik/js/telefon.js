@@ -12,6 +12,7 @@ export function telefonBolumu(yenidenCiz) {
   const kutu = el("div", { sinif: "kart yigin" }, el("h3", { style: "margin:0" }, cev("Telefondan bağlan")), govde);
   let son = "";
   let zaman = null;
+  let otomatikDenendi = false;
 
   async function yenile() {
     clearTimeout(zaman);
@@ -25,6 +26,14 @@ export function telefonBolumu(yenidenCiz) {
     }
     const imza = JSON.stringify(d);
     if (imza !== son) { son = imza; ciz(d); }
+    // şifre, kurulum ve giriş tamamsa bağlantı düğme beklemeden kurulur (bir kez; kaldırıldıysa otomatik kapalıdır)
+    if (!otomatikDenendi && d.otomatik && d.adim === "bagla" && d.sifre_var && d.hesapli !== false
+        && !d.internete_acik && !d.hata) {
+      otomatikDenendi = true;
+      await dene(() => gonder("/api/telefon/bagla", {}));
+      son = "";
+      return yenile();
+    }
     // kurulum, giriş ve onay kullanıcıda: sayfa açıkken kendiliğinden ilerlesin
     if (d.yerel && d.adim !== "hazir") zaman = setTimeout(() => { if (kutu.isConnected) yenile(); }, YOKLAMA_MS);
   }

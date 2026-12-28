@@ -34,8 +34,9 @@ def _calistir(argumanlar: list[str], zaman_asimi: int) -> tuple[int, str]:
         p = subprocess.run(argumanlar, capture_output=True, text=True, encoding="utf-8", errors="replace",
                            timeout=zaman_asimi, stdin=subprocess.DEVNULL, **platform.pencere_yok())
     except subprocess.TimeoutExpired as e:
-        cikti = (e.stdout or "") + (e.stderr or "")
-        return 124, cikti if isinstance(cikti, str) else ""
+        # zaman aşımında çıktı bayt olarak gelebilir; içindeki onay bağlantısı kaybolmasın
+        return 124, "".join(x.decode("utf-8", "replace") if isinstance(x, bytes) else x or ""
+                            for x in (e.stdout, e.stderr))
     return p.returncode, (p.stdout or "") + (p.stderr or "")
 
 

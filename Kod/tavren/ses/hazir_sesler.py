@@ -1,4 +1,4 @@
-"""Hazır Piper sesleri: Asistan'nın kendi sesi hazır olana kadar (ya da yedek olarak) kullanılır.
+"""Hazır Piper sesleri.
 
 Kaynak: rhasspy/piper-voices (Hugging Face). Dosyalar kasadaki `Sesler/` klasörüne iner.
 """

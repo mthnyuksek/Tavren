@@ -1,9 +1,8 @@
 """Konuşma: yazı -> ses (Ogg/Opus).
 
-Motor `ses.konusma_motoru`: "piper" (varsayılan: Asistan'nın kendi eğitilmiş sesi). EMA Lightning modu v0.19.3'te
+Motor `ses.konusma_motoru`: "piper" (varsayılan). EMA Lightning modu v0.19.3'te
 kaldırıldı; eski kasalarda kalan "otomatik"/"ema" değeri Piper sayılır. Piper ses modelleri kasadaki `Sesler/` klasöründe ya da
 ortak ses klasöründe durur (`<ad>.onnx` + `<ad>.onnx.json`); hangisi `ses.konusma_sesi` ayarında (boşsa ilk bulunan).
-Asistan'nın kendi tasarlanmış sesi de buraya bir Piper modeli olarak konur.
 Çağrılar bloklayıcıdır; asenkron koddan `asyncio.to_thread` ile çağır.
 """
 

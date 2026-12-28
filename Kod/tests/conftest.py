@@ -8,6 +8,8 @@ os.environ["ASISTAN_ORTAK"] = tempfile.mkdtemp(prefix="asistan_ortak_test_")
 # Testler gerçek Başlangıç klasörüne (oturum açılışında başlatma) asla yazmasın; ileti kutusu açılmasın.
 os.environ["ASISTAN_BASLANGIC_KLASORU"] = tempfile.mkdtemp(prefix="asistan_baslangic_test_")
 os.environ["ASISTAN_UYARI_YOK"] = "1"
+# Panel açılışı gerçek `tailscale serve` ayarını değiştirmesin (alt süreçler de devralır).
+os.environ["ASISTAN_TELEFON_OTOMATIK_YOK"] = "1"
 
 # Testler, çalışan bir Asistan'ın içinden (ör. onun açtığı Claude oturumundan) başlatılırsa canlı sürecin onay
 # köprüsüne istek yollamasın ve gerçek kasayı varsayılan sanmasın: devralınan bu değişkenleri temizle.

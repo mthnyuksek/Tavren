@@ -6,8 +6,8 @@ import json
 import pytest
 
 from tavren.cekirdek.kasa import Kasa
-from tavren.istemciler.panel import qr
-from tavren.istemciler.panel.telefon import INDIRME_ADRESI, TelefonHatasi, TelefonKurulumu
+from tavren.istemciler.panel import qr, sunucu, tunel
+from tavren.istemciler.panel.telefon import INDIRME_ADRESI, OTOMATIK_KAPALI, TelefonHatasi, TelefonKurulumu
 from test_panel import Panel, hesap_bagla
 
 MAKINE = "ev-pc.tail1234.ts.net"
@@ -44,8 +44,12 @@ class SahteTailscale:
             return 0, ""
         if a[0] == "serve" and a[-1] == "off":
             port = a[1].split("=")[1]
-            self.serve["TCP"].pop(port)
-            self.serve["Web"].pop(f"{MAKINE}:{port}")
+            assert a[2] == "--set-path=/"  # yolsuz "off" porttaki bütün yolları silerdi
+            yollar = self.serve["Web"][f"{MAKINE}:{port}"]["Handlers"]
+            yollar.pop("/")
+            if not yollar:
+                self.serve["TCP"].pop(port)
+                self.serve["Web"].pop(f"{MAKINE}:{port}")
             return 0, ""
         return 1, "bilinmeyen komut"
 
@@ -172,5 +176,69 @@ def test_uclar_yalnizca_bu_bilgisayardan(tmp_path):
             assert len(s.komutlar) == once
             assert (await p.iste("POST", "/api/telefon/bagla", {}, basliklar=oturum))[0] == 200
             assert (await p.iste("GET", "/api/telefon", basliklar=oturum))[1]["adim"] == "hazir"
+            assert (await p.iste("POST", "/api/telefon/kaldir", {}, basliklar=oturum))[0] == 200
+            assert p.ork.ayarlar.al("panel.telefon_otomatik") is False  # kaldırılan geri gelmez
+            assert (await p.iste("POST", "/api/telefon/bagla", {}, basliklar=oturum))[0] == 200
+            assert p.ork.ayarlar.al("panel.telefon_otomatik") is True
 
     asyncio.run(f())
+
+
+def test_kaldir_ayni_porttaki_baska_yollari_birakir():
+    s = SahteTailscale()
+    t = s.kurulum()
+    t.bagla(8765)
+    s.serve["Web"][f"{MAKINE}:443"]["Handlers"]["/benim"] = {"Proxy": "http://127.0.0.1:3000"}
+    t.kaldir(8765)
+    assert list(s.serve["Web"][f"{MAKINE}:443"]["Handlers"]) == ["/benim"]
+
+
+def test_otomatik_baglanti():
+    s = SahteTailscale()
+    assert f"https://{MAKINE}" in s.kurulum().otomatik_bagla(8765)
+    assert s.kurulum().otomatik_bagla(8765) == "" and sum("--bg" in k for k in s.komutlar) == 1
+    funnel = SahteTailscale(serve=funnel_443("http://127.0.0.1:8765"))
+    assert funnel.kurulum().otomatik_bagla(8765) == "" and not any("--bg" in k for k in funnel.komutlar)
+    assert "kurulu değil" in SahteTailscale(kurulu=False).kurulum().otomatik_bagla(8765)
+    assert "giriş yap" in SahteTailscale(durum="NeedsLogin").kurulum().otomatik_bagla(8765)
+    assert SahteTailscale(durum="Starting").kurulum().otomatik_bagla(8765) is None
+    yetkisiz = SahteTailscale()
+    yetkisiz.serve_hatasi = "Access denied: serve config denied"
+    assert "sudo tailscale set --operator" in yetkisiz.kurulum(windows=False).otomatik_bagla(8765)
+
+    def patlar(arg, zaman_asimi):
+        raise PermissionError("erişim engellendi")
+
+    assert TelefonKurulumu(calistir=patlar, yol_bul=lambda: "ts").otomatik_bagla(8765) is None
+
+
+@pytest.mark.parametrize("sifre,hesap,ayar,adres,acilir", [
+    (True, True, True, "127.0.0.1", True), (True, True, True, "0.0.0.0", True),
+    (False, True, True, "127.0.0.1", False), (True, False, True, "127.0.0.1", False),
+    (True, True, False, "127.0.0.1", False), (True, True, True, "192.168.1.5", False)])
+def test_panel_acilisinda_otomatik_kosullari(tmp_path, monkeypatch, sifre, hesap, ayar, adres, acilir):
+    monkeypatch.delenv(OTOMATIK_KAPALI, raising=False)
+    kasa = Kasa.olustur(tmp_path / "K")
+    s = SahteTailscale()
+
+    async def f():
+        async with Panel(kasa) as p:
+            if hesap:
+                hesap_bagla(p.ork.kasa)
+            if sifre:
+                p.erisim.sifre_belirle("cok-gizli-sifre")
+            p.ork.ayarlar.ayarla("panel.telefon_otomatik", ayar)
+            p.api.telefon, p.api.port = s.kurulum(), 8765
+            await sunucu.telefona_ac(p.api, adres, bilgi=lambda m: None)
+
+    asyncio.run(f())
+    assert any("--bg" in k for k in s.komutlar) is acilir and not any("funnel" in k for k in s.komutlar)
+    assert acilir or not s.komutlar
+
+
+def test_zaman_asiminda_bayt_cikti_baglantiyi_kaybetmez(monkeypatch):
+    def calistir(*a, **kw):
+        raise tunel.subprocess.TimeoutExpired("ts", 1, output=b"https://login.tailscale.com/f/serve")
+
+    monkeypatch.setattr(tunel.subprocess, "run", calistir)
+    assert tunel._calistir(["ts"], 1) == (124, "https://login.tailscale.com/f/serve")

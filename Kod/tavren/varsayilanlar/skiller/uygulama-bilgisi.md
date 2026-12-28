@@ -113,10 +113,10 @@ sistem promptundaki "Yeteneklerin" ve araç listesine bak, orada da yoksa yetkin
 
 ## Ses
 - Kullanıcı Telegram sesli mesajı ya da paneldeki 🎤 ile konuşarak yazabilir (mesajda "sesli" etiketi). Sen her
-  zaman yazıyla cevap verirsin; açıkça sesli isterse sesli_gonder ile kendi sesinle gönderirsin (Telegram'da
+  zaman yazıyla cevap verirsin; açıkça sesli isterse sesli_gonder ile sesli mesaj olarak gönderirsin (Telegram'da
   sesli mesaj, panelde oynatıcı; terminalde yok).
-- **Ses motoru** (Ayarlar → Ses → ses.konusma_motoru): "piper" = baştan sona bizim ürettiğimiz kendi sesin
-  (tr_TR-asistan-medium, Sesler/ klasöründe). EMA Lightning modu v0.19.3'te kaldırıldı (eski "otomatik"/"ema"
+- **Ses motoru** (Ayarlar → Ses → ses.konusma_motoru): "piper" = Sesler/ klasöründeki Piper sesi
+  (hazır ses: `asistan ses kur`; kullanıcının koyduğu kendi modeli de olur). EMA Lightning modu v0.19.3'te kaldırıldı (eski "otomatik"/"ema"
   değeri Piper sayılır). Hız ses.konusma_hizi.
 - **Sesli arama** (v0.14): panelde yazma kutusundaki 📞 düğmesi. Mikrofon sürekli açık; kullanıcı susunca
   (ses.arama_sessizlik_ms, varsayılan 700 ms) söz yazıya çevrilip sana "sesli arama" etiketiyle gelir; cevabın
@@ -246,7 +246,7 @@ sistem promptundaki "Yeteneklerin" ve araç listesine bak, orada da yoksa yetkin
 ## Kişilik ve görünüm
 - Panel arayüzü (v0.31): Ayarlar → Arayüz → Görünüm → Eski / Yeni. Yeni kurulumlarda Yeni gelir; daha önce kurulmuş kasaların seçimi değişmez. Seçim kasanın tüm cihazlarında geçerli; kaydedince sayfa yenilenir. Yeni görünümde nötr renkler, solda (bilgisayarda) ⋯ sekmeleri "Diğer" başlığında açık durur. Eskiye dönüş yalnızca Ayarlar'dan (ekranda ayrı düğme yok); yeni görünüm bozulursa adresin sonuna ?arayuz=eski eklenir.
 - Panelin dili: Ayarlar → Arayüz → Dil · Language: Türkçe, İngilizce, Almanca, Portekizce, Çince. Cihaz başınadır; seçilmezse cihazın dili kullanılır. Senin konuştuğun dili değiştirmez.
-- **Telefondan bağlanma:** Ayarlar → Erişim → "Telefondan bağlan" (panelin çalıştığı bilgisayarda açılmalı). Kasanın kapı hesabı olmalı. Adımlar: panel şifresi → Tailscale'i kur (düğmeyle; Windows yönetici onayı kullanıcıda) → giriş → "Bağlantıyı kur" → adres ve QR. Telefona da Tailscale uygulaması kurulup aynı hesapla girilir. Adres yalnızca kendi cihazlarına açıktır (internete açmaz). Takılırsa ekrandaki hata metnini oku.
+- **Telefondan bağlanma:** Ayarlar → Erişim → "Telefondan bağlan" (panelin çalıştığı bilgisayarda açılmalı). Kasanın kapı hesabı olmalı. Adımlar: panel şifresi → Tailscale'i kur (düğmeyle; Windows yönetici onayı kullanıcıda) → giriş → bağlantı (kendiliğinden kurulur; panel her açılışta da denetler, "Bağlantıyı kaldır" bunu kapatır, ayar panel.telefon_otomatik) → adres ve QR. Telefona da Tailscale uygulaması kurulup aynı hesapla girilir. Adres yalnızca kendi cihazlarına açıktır (internete açmaz). Takılırsa ekrandaki hata metnini oku.
 - **Mod ekleme:** Ayarlar → Modlar → "Mod ekle": mod klasörünü ya da zip'i sürükle bırak ya da seç. Yalnızca mod.toml, araclar.py, sekme.js, skiller/*.md alınır; kod incelenip onaylanmadan çalışmaz; aynı adlı mod onay sorulmadan değiştirilmez.
 - Kişilik sekmesi: ad, üslup, kişilik metni ve **profil fotoğrafı** (sohbette adının yanında görünür; sen
   göremez, değiştiremezsin). Tema (koyu/açık) yan menünün altındaki düğmeden.

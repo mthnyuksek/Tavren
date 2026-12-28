@@ -39,7 +39,7 @@ from tavren.hafiza.bakim import BakimHatasi
 from tavren.istemciler.panel import bilet, dosyalar, oturum_kapatma
 from tavren.istemciler.panel.bildirim import Bildirici, BildirimHatasi, endpoint_dogrula
 from tavren.istemciler.panel.erisim import Erisim, ErisimHatasi, yerel_mi
-from tavren.istemciler.panel.telefon import TelefonHatasi, TelefonKurulumu
+from tavren.istemciler.panel.telefon import TelefonHatasi, TelefonKurulumu, otomatik_izinli
 from tavren.istemciler.panel.mod_yurutucu import ModIsleri
 from tavren.kapi import arka_uc, surecler
 from tavren.istemciler.panel.http import Cevap, HttpHatasi, Istek, SSEAkisi, Yonlendirici
@@ -1105,7 +1105,8 @@ class PanelApi:
                 return Cevap.json({"yerel": False})
             d = await asyncio.to_thread(self.telefon.durum, telefon_portu())
             return Cevap.json({"yerel": True, "sifre_var": self.erisim.sifre_var,
-                               "hesapli": arka_uc.bagli_mi(self.kasa.sistem), **d})
+                               "hesapli": arka_uc.bagli_mi(self.kasa.sistem),
+                               "otomatik": otomatik_izinli() and self.ork.ayarlar.al("panel.telefon_otomatik"), **d})
 
         @y.ekle("POST", r"/api/telefon/(?P<adim>kur|giris|bagla|kaldir)")
         async def telefon_adimi(i: Istek) -> Cevap:
@@ -1115,6 +1116,8 @@ class PanelApi:
                 raise HttpHatasi(409, HESAP_GEREKLI, "hesap_gerekli")
             if adim == "bagla" and not self.erisim.sifre_var:
                 raise HttpHatasi(409, "Önce panel şifresi belirle: telefon şifreyle girecek.", "sifre_gerekli")
+            if adim == "kaldir":  # kaldırılan bağlantı bir sonraki açılışta kendiliğinden geri gelmesin
+                self.ork.ayarlar.ayarla("panel.telefon_otomatik", False)
             try:
                 if adim == "kur":
                     await asyncio.to_thread(self.telefon.kur, str(i.json().get("yontem") or ""))
@@ -1124,6 +1127,8 @@ class PanelApi:
                     await asyncio.to_thread(getattr(self.telefon, adim), telefon_portu())
             except TelefonHatasi as e:
                 raise HttpHatasi(409, str(e), "telefon") from e
+            if adim == "bagla":
+                self.ork.ayarlar.ayarla("panel.telefon_otomatik", True)
             log.info("Telefon bağlantısı: %s (%s)", adim, i.istemci_ip)
             return Cevap.json({"tamam": True})
 
