@@ -1,0 +1,11 @@
+# Özel mod: yalnızca Sistem/ozel_modlar.txt'te adı yazan kasada görünür. Asistanı uyandırdığı için kasada kodu
+# incelenip onaylanmadan çalışmaz.
+ad = "yapilacaklar"
+baslik = "Yapılacaklar Listesi"
+aciklama = "Kullanıcının ve asistanın işleri için kart ve sütunlu pano. Asistanın kartı panelden başlatılınca ya da sohbette istenince yapılır; asistanı yalnızca paneldeki düğme uyandırır."
+surum = "1.2"
+onay_gerekli = true
+
+[sekme]
+baslik = "Yapılacaklar"
+ikon = "liste"

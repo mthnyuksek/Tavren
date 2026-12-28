@@ -1,0 +1,30 @@
+# İngilizce modu (v0.30): panelde yazarak İngilizce pratik; her mesaja puan ve hata kaydı. Kendi ayrı claude süreci
+# vardır, ana sohbete hiçbir şey düşmez. Veri kasada Sistem/Mod_Verisi/ingilizce/veri.json.
+ad = "ingilizce"
+baslik = "İngilizce"
+aciklama = "Yazarak İngilizce pratiği."
+surum = "1.0"
+# Uygulamayla gelir; her kasada onaylanmadan çalışmaz (Ayarlar → Modlar).
+onay_gerekli = true
+
+[sekme]
+baslik = "İngilizce"
+ikon = "kitap"
+
+[[ayar]]
+ad = "model"
+varsayilan = "sonnet"
+aciklama = "İngilizce sohbetinin Claude Code modeli (ör. \"sonnet\", \"haiku\")."
+
+[[ayar]]
+ad = "caba"
+varsayilan = "low"
+secenekler = ["low", "medium", "high"]
+aciklama = "İngilizce sohbetinde düşünme düzeyi."
+
+[[ayar]]
+ad = "bosta_dk"
+varsayilan = 20
+aciklama = "Bu kadar dakika mesaj gelmezse İngilizce oturumu biter."
+min = 1
+max = 240

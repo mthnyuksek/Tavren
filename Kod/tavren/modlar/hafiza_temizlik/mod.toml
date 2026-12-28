@@ -1,0 +1,6 @@
+# Yerleşik mod: her kasa Ayarlar → Modlar'dan açar. Hassas (olgu siler) olduğu için kasada onay ister.
+ad = "hafiza_temizlik"
+baslik = "Hafıza temizliği"
+aciklama = "Hafızadaki olguları numaralarıyla listeler; kullanıcı temizlik isteyince gereksizleri arşivler ya da siler. Konuşma dökümlerine ve özetlere dokunmaz."
+surum = "1.0"
+onay_gerekli = true

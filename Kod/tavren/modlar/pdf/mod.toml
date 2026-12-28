@@ -1,0 +1,16 @@
+# PDF okuma modu (v0.12): ilk yerleşik mod. Bağımlılığı pypdf (saf Python, BSD; Windows ve Raspberry Pi'de çalışır).
+ad = "pdf"
+baslik = "PDF okuma"
+aciklama = "PDF dosyalarının metnini sayfa sayfa okur ve içinde arar. Taranmış (resim) PDF'lerde metin yoksa okuyamaz (OCR yok)."
+surum = "1.0"
+
+[[bagimlilik]]
+paket = "pypdf>=5.0"
+modul = "pypdf"
+
+[[ayar]]
+ad = "azami_karakter"
+varsayilan = 40000
+aciklama = "pdf_oku bir seferde en fazla bu kadar karakter döndürür (devamı sonraki sayfalardan istenir)."
+min = 2000
+max = 400000

@@ -1,0 +1,12 @@
+# Kişisel veri: konuşmalar, veritabanı, loglar asla git'e girmez
+Veri/
+.env
+Ayarlar/config.toml
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+*.yedek_*
+# Derleme çıktıları (tepsili exe, derleme ortamı)
+Builds/

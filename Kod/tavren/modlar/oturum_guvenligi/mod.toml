@@ -1,0 +1,5 @@
+# Sekmesiz, kod çalıştırmaz: onay istemez. Yalnızca Sistem/ozel_modlar.txt'te adı yazan kasada görünür.
+ad = "oturum_guvenligi"
+baslik = "Oturum güvenliği"
+aciklama = "Cihazı sahibinden başkası izinsiz aldığını açıkça söylerse asistan web panelindeki oturumları kapatır; tekrar girmek için şifre gerekir."
+surum = "1.0"

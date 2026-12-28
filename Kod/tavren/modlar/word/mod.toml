@@ -1,0 +1,38 @@
+# Word okuma modu (v0.23). Bağımlılığı python-docx (MIT; lxml ile, Windows ve Raspberry Pi/ARM64 tekerleği var).
+# v0.24'ten beri yazar da (yeni belge, ekleme, metin değiştirme; önce yedek). Güvenlik: araclar/belge_guvenligi.py, belge_yazma.py.
+ad = "word"
+baslik = "Word"
+aciklama = "Word belgelerini (.docx) okur ve yazar: başlık haritası, parça parça okuma, arama, tablolar; yeni belge, paragraf/başlık/madde/tablo ekleme, metin değiştirme (önce yedek). Eski .doc yok."
+surum = "1.0"
+
+[[bagimlilik]]
+paket = "python-docx>=1.1"
+modul = "docx"
+
+[[ayar]]
+ad = "azami_karakter"
+varsayilan = 30000
+aciklama = "word_oku bir seferde en fazla bu kadar karakter döndürür (devamı sonraki parçalardan istenir)."
+min = 2000
+max = 300000
+
+[[ayar]]
+ad = "azami_mb"
+varsayilan = 20
+aciklama = "Bu boyuttan (MB) büyük Word dosyası açılmaz."
+min = 1
+max = 500
+
+[[ayar]]
+ad = "azami_acik_mb"
+varsayilan = 200
+aciklama = "Dosya açılınca (zip içi) toplam en fazla bu kadar MB olabilir; fazlası zip bombası sayılır, açılmaz."
+min = 10
+max = 2000
+
+[[ayar]]
+ad = "azami_yazma_karakter"
+varsayilan = 200000
+aciklama = "word_olustur / word_yaz tek seferde en fazla bu kadar karakter ekler."
+min = 1000
+max = 5000000

@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tavren"
+version = "0.31.0"
+description = "Tavren - modelden bağımsız kişisel yapay zekâ asistanı"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+# Ses (v0.8): yerel ses tanıma + ses üretme. av<17: faster-whisper 1.2 yeni PyAV ile uyumsuz.
+ses = ["faster-whisper>=1.2", "piper-tts>=1.3", "av>=11,<17"]
+# Bildirim (v0.10.1): Web Push için VAPID imzası (ES256) + yük şifrelemesi (ECDH P-256, AES-128-GCM).
+# Standart kütüphanede yok, elle yazmak güvenli değil. truststore: sertifikayı işletim sistemi doğrular (Windows
+# eksik kök sertifikayı kendisi indirir; yoksa Apple push sunucusu ilk denemede reddedilebiliyor).
+bildirim = ["cryptography>=42", "truststore>=0.9"]
+
+[project.scripts]
+asistan = "tavren.istemciler.cli:main"
+tavren = "tavren.istemciler.cli:main"
+
+# v0.22: tek tıkla penceresiz başlatıcı (Windows'ta konsolsuz asistan-yonetim.exe): yönetim panelini açar ya da
+# açık olanı tarayıcıda öne getirir, "açılışta çalıştır" işaretli kasaları ve kapıyı başlatır.
+[project.gui-scripts]
+asistan-yonetim = "tavren.kapi.baslatici:main"
+
+# `asistan.py`: eski paket adı (kasalardaki modlar onu import eder).
+[tool.setuptools]
+py-modules = ["asistan"]
+
+[tool.setuptools.packages.find]
+include = ["tavren*"]
+
+[tool.setuptools.package-data]
+tavren = ["varsayilanlar/*", "kapi/diller/*", "istemciler/panel/statik/*", "istemciler/panel/statik/js/*", "istemciler/panel/statik/js/gorunumler/*",
+           "istemciler/panel/statik/js/diller/*",
+           "istemciler/panel/statik/yeni/*",
+          "modlar/*/mod.toml", "modlar/*/sekme.js", "modlar/*/skiller/*", "varsayilanlar/skiller/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Paket arada bir takılıyor: 120 sn takılan testin yığın dökümünü basar (pytest yerleşiği, bağımlılık yok).
+faulthandler_timeout = 120

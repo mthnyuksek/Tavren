@@ -1,0 +1,52 @@
+ad = "takvim"
+baslik = "Takvim"
+aciklama = "Görsel takvim (ay/hafta/gün), görevler ve işler; tekrarlayanlar, X dakika önce hatırlatma (telefona bildirim), odak sayacı, .ics dışa aktarma. Veri Asistan_Alani/Takvim_Mod/ klasöründe; asistan takvim_* araçlarıyla ekler ve düzenler."
+surum = "1.0"
+# Uygulamayla gelir ama her kasada kodu incelenip onaylanmadan çalışmaz (Ayarlar → Modlar → Kodu incele).
+onay_gerekli = true
+
+[sekme]
+baslik = "Takvim"
+ikon = "takvim"
+
+[[ayar]]
+ad = "klasor"
+varsayilan = "Asistan_Alani/Takvim_Mod"
+aciklama = "Takvim verisinin klasörü (kasaya göre; yazılabilir bir klasör olmalı: Asistan_Alani ya da Ayarlar → Araçlar'daki yazma klasörleri)."
+
+[[ayar]]
+ad = "varsayilan_hatirlatma_dk"
+varsayilan = 10
+aciklama = "Saatli görevde hatırlatma belirtilmezse kaç dakika önce hatırlatılsın. -1 = hatırlatma yok."
+min = -1
+max = 10080
+
+[[ayar]]
+ad = "haftanin_ilk_gunu"
+varsayilan = "pzt"
+aciklama = "Takvimde haftanın ilk günü."
+secenekler = ["pzt", "paz", "cmt"]
+
+[[ayar]]
+ad = "ders_blogu_dk"
+varsayilan = 25
+aciklama = "Görevi başlatınca açılan odak sayacının varsayılan süresi (dakika)."
+min = 1
+max = 240
+
+[[ayar]]
+ad = "varsayilan_sure_dk"
+varsayilan = 30
+aciklama = "Süresi yazılmamış saatli görev çakışma denetiminde bu kadar sürüyor sayılır (dakika)."
+min = 1
+max = 1440
+
+[[ayar]]
+ad = "tum_gun_saati"
+varsayilan = "09:00"
+aciklama = "Tüm gün (saatsiz) görevin hatırlatması o gün bu saatte gelir (SS:DD)."
+
+[[ayar]]
+ad = "telegram"
+varsayilan = false
+aciklama = "Takvim hatırlatmaları Telegram'a da gitsin mi (telefona bildirim her durumda gider)."

@@ -1,0 +1,10 @@
+# Komut çalıştırabilen bir ajan başlatır: her kasada kod incelenip onaylanır; komut izni kapalıysa başlatamaz.
+ad = "ajanlar"
+baslik = "Ajanlar"
+aciklama = "Kodlama ajanlarını (Claude Code, Codex, Gemini CLI, opencode) arka planda çalıştırır; sekmeden izlenir, bitince ya da hata verince asistan haber verir."
+surum = "1.2"
+onay_gerekli = true
+
+[sekme]
+baslik = "Ajanlar"
+ikon = "kod"

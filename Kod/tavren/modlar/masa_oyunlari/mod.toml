@@ -1,0 +1,50 @@
+# Masa Oyunları modu (v0.29): panelde asistanla satranç ve Marseille satrancı. Hamleleri model düşünür
+# (satranç motoru yok); kuralları kod denetler (python-chess). Oyunlar yalnızca panelin sekmesinden oynanır.
+ad = "masa_oyunlari"
+baslik = "Masa Oyunları"
+aciklama = "Panelin Oyunlar sekmesinde asistanla satranç ve Marseille satrancı. Hamleleri asistan düşünür; her oyunun kendi sohbeti ve geçmişi var, oyunlar ana sohbetten oynanmaz, biten oyun hafızaya işlenir. Veri kasada Sistem/Mod_Verisi/masa_oyunlari/ altında."
+surum = "1.0"
+# Uygulamayla gelir; her kasada onaylanmadan çalışmaz (Ayarlar → Modlar).
+onay_gerekli = true
+
+[[bagimlilik]]
+# python-chess (GPL-3.0+): hamle üretimi ve doğrulaması. Saf Python, Windows ve Raspberry Pi'de aynı.
+paket = "chess>=1.11,<2"
+modul = "chess"
+
+[sekme]
+baslik = "Oyunlar"
+ikon = "satranc"
+
+[[ayar]]
+ad = "model"
+varsayilan = ""
+aciklama = "Oyunda hamle ve sohbet için model (\"saglayici:model\"). Boş = sohbet modeli."
+
+[[ayar]]
+ad = "azami_deneme"
+varsayilan = 3
+aciklama = "Asistan kural dışı hamle ya da okunamayan cevap verirse toplam deneme sayısı; sonra \"Tekrar dene\" çıkar."
+min = 1
+max = 6
+
+[[ayar]]
+ad = "mesaj_araligi"
+varsayilan = 4
+aciklama = "Asistan sorulmadan oyun sohbetine en sık kaç kendi turunda bir yazabilir."
+min = 1
+max = 50
+
+[[ayar]]
+ad = "gecmis_mesaj"
+varsayilan = 12
+aciklama = "Oyunda asistanın hatırlaması için eklenen son ana sohbet mesajı sayısı (0 = yalnızca hafıza özetleri ve olgular)."
+min = 0
+max = 60
+
+[[ayar]]
+ad = "sohbet_mesaji"
+varsayilan = 16
+aciklama = "Her istekte gönderilen son oyun sohbeti satırı sayısı."
+min = 4
+max = 80

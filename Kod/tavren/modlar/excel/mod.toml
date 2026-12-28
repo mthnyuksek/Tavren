@@ -1,0 +1,52 @@
+# Excel modu (v0.23 okuma, v0.24 yazma). Bağımlılığı openpyxl (saf Python, MIT; Windows ve Raspberry Pi'de çalışır).
+# Makro (VBA) hiç çalışmaz; .xlsm'e yazarken korunur. Güvenlik: tavren/araclar/belge_guvenligi.py, yazma: belge_yazma.py.
+ad = "excel"
+baslik = "Excel"
+aciklama = "Excel dosyalarını (.xlsx, .xlsm) okur ve yazar: sayfa listesi, aralık okuma, arama; yeni dosya, hücre/aralık (formül dahil), satır ve sayfa ekleme (önce yedek). Makro çalıştırmaz, .xlsm'de korur. Eski .xls yok."
+surum = "1.0"
+
+[[bagimlilik]]
+paket = "openpyxl>=3.1"
+modul = "openpyxl"
+
+[[ayar]]
+ad = "azami_karakter"
+varsayilan = 20000
+aciklama = "excel_oku bir seferde en fazla bu kadar karakter döndürür (devamı sonraki satırlardan istenir)."
+min = 2000
+max = 200000
+
+[[ayar]]
+ad = "azami_satir"
+varsayilan = 200
+aciklama = "excel_oku bir seferde en fazla bu kadar satır döndürür."
+min = 10
+max = 5000
+
+[[ayar]]
+ad = "azami_mb"
+varsayilan = 20
+aciklama = "Bu boyuttan (MB) büyük Excel dosyası açılmaz."
+min = 1
+max = 500
+
+[[ayar]]
+ad = "azami_acik_mb"
+varsayilan = 200
+aciklama = "Dosya açılınca (zip içi) toplam en fazla bu kadar MB olabilir; fazlası zip bombası sayılır, açılmaz."
+min = 10
+max = 2000
+
+[[ayar]]
+ad = "azami_taranan_hucre"
+varsayilan = 2000000
+aciklama = "excel_ara en fazla bu kadar hücreye bakar (çok büyük dosyada aramanın süresini sınırlar)."
+min = 10000
+max = 50000000
+
+[[ayar]]
+ad = "azami_yazma_hucre"
+varsayilan = 10000
+aciklama = "excel_olustur / excel_yaz tek seferde en fazla bu kadar hücre yazar."
+min = 100
+max = 1000000

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#07080b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Tavren">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+  <link rel="apple-touch-icon" href="/ikon-180.png?v=2">
+  <title>Tavren</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="/ikon-192.png?v=2">
+  <link rel="stylesheet" href="/stil.css">
+</head>
+<body>
+  <div class="kabuk">
+    <aside class="yan" aria-label="Menü" data-cev="aria-label">
+      <div class="marka">
+        <span class="marka-isareti" aria-hidden="true"></span>
+        <span class="marka-ad" data-asistan-adi>Asistan</span>
+        <span class="nokta durum-noktasi" title="Bağlantı" data-cev="title"></span>
+      </div>
+      <nav id="sekmeler" class="sekmeler" aria-label="Bölümler" data-cev="aria-label"></nav>
+      <div class="yan-alt">
+        <span id="kisitli-isaret" class="cip uyari" hidden title="Bu kurulumda bazı yetkiler kapalı (kisitlama.toml)" data-cev="metin title">Kısıtlı mod</span>
+        <button class="dugme hayalet kucuk tema-dugmesi" type="button" title="Tema değiştir" aria-label="Tema değiştir" data-cev="title aria-label"></button>
+      </div>
+    </aside>
+
+    <div class="ana">
+      <header class="ust">
+        <div class="marka">
+          <span class="marka-isareti" aria-hidden="true"></span>
+          <span class="marka-ad" data-asistan-adi>Asistan</span>
+          <span class="nokta durum-noktasi" title="Bağlantı" data-cev="title"></span>
+        </div>
+        <span id="ust-baslik" class="ust-baslik"></span>
+        <button class="dugme hayalet kucuk tema-dugmesi" type="button" title="Tema değiştir" aria-label="Tema değiştir" data-cev="title aria-label"></button>
+      </header>
+      <main id="icerik" class="icerik"></main>
+    </div>
+  </div>
+
+  <div id="giris" class="perde giris-perdesi" hidden>
+    <form id="giris-formu" class="kart giris-karti">
+      <span class="marka-isareti buyuk" aria-hidden="true"></span>
+      <h2>Tavren</h2>
+      <p id="giris-mesaji" class="soluk"></p>
+      <div id="giris-alanlari">
+        <input id="giris-sifre" type="password" placeholder="Panel şifresi" data-cev="placeholder" autocomplete="current-password" required>
+        <button class="dugme birincil" type="submit" data-cev="metin">Giriş</button>
+      </div>
+      <p id="giris-hata" class="hata-metni" role="alert"></p>
+    </form>
+  </div>
+
+  <div id="pencere" class="perde" hidden>
+    <div class="kart pencere-karti">
+      <div class="pencere-ust"><h3 id="pencere-baslik"></h3><button class="dugme hayalet kucuk" id="pencere-kapat" aria-label="Kapat" data-cev="aria-label">✕</button></div>
+      <div id="pencere-icerik" class="pencere-icerik"></div>
+    </div>
+  </div>
+
+  <div id="bildirim" class="bildirim" role="status" hidden></div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

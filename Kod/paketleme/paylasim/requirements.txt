@@ -1,0 +1,7 @@
+# Uygulamanın kendisi (çekirdeğin dış bağımlılığı yoktur, Python 3.11+ yeter)
+-e .
+
+# İsteğe bağlı; gerekiyorsa baştaki # işaretini kaldırıp yeniden kur:
+# -e .[bildirim]   # telefona bildirim (Web Push): cryptography, truststore
+# -e .[ses]        # yerel ses tanıma ve seslendirme: faster-whisper, piper-tts, av
+# PDF, Word, Excel gibi modların paketleri panelden kurulur (Ayarlar > Modlar > Kur).
