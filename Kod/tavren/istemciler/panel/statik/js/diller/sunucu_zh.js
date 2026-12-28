@@ -741,7 +741,7 @@ export default {
   "#{0} zaten {1}.": "#{0} 已是 {1}。",
   "#{0} siz bakarken değişmiş; yeni metnini görüp yeniden başlatın.": "您查看期间 #{0} 已更改；请查看新内容后重新开始。",
   "Liste şu an başka bir işlemce yazılıyor; birazdan yeniden dene.": "列表正被另一进程写入；请稍后重试。",
-  "Claude Code bulunamadı ({0}). Kurulu mu? Ayar: claude_cli.komut": "未找到 Claude Code（{0}）。是否已安装？设置：claude_cli.komut",
+  "Claude Code bulunamadı ({0}). Kur ya da Ayarlar → Modeller'den başka bir bağlantı seç.": "未找到 Claude Code（{0}）。请安装它，或在 设置 → 模型 中选择其他连接。",
   "Son mesaj kullanıcı mesajı olmalı.": "最后一条消息必须是用户消息。",
   "Claude limiti: {0}": "Claude 限额：{0}",
   "{0} hata döndürdü: {1}": "{0} 返回错误：{1}",

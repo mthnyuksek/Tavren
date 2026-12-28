@@ -2,7 +2,7 @@
 rem Tavren: Claude Code yoksa Anthropic'in resmi kurulum betigiyle kurar.
 rem Komut: https://code.claude.com/docs/en/setup  (Windows CMD)
 setlocal
-title Tavren - 2. adim: Claude Code
+title Tavren - Claude Code
 
 set "CLAUDE_KLASOR=%USERPROFILE%\.local\bin"
 where claude >nul 2>nul && goto zaten
@@ -49,6 +49,7 @@ echo NOT: Claude Code icin ucretli bir Claude aboneligi (Pro, Max, Team...) ya d
 echo Anthropic Console hesabi gerekir. Ucretsiz claude.ai plani yetmez.
 echo.
 echo Giristen sonra: Tavren.exe (ya da baslat.bat) dosyasina cift tikla.
+echo Tavren zaten acikti ise saatin yanindaki simgeden Cikis de ve yeniden ac.
 goto son
 
 :yolhata

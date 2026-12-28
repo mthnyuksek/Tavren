@@ -18,14 +18,14 @@ pytestmark = pytest.mark.skipif(not platform.WINDOWS, reason="başlatıcı yaln�
 def fake(monkeypatch, tmp_path):
     """Çağrıları kaydeder; `answers`: soru anahtarı → Evet/Hayır."""
     state = {"calls": [], "asked": [], "answers": {}, "installed": False, "pythons": ["C:/py/python.exe"],
-             "hidden": 0, "claude": True}
+             "hidden": 0, "tools": {"claude"}, "folders": []}
     monkeypatch.setenv("PATH", "x")
     monkeypatch.setattr(launcher, "installed", lambda app: state["installed"])
     monkeypatch.setattr(launcher, "find_python", lambda: state["pythons"].pop(0))
     monkeypatch.setattr(launcher, "claude_folder", lambda: tmp_path / "none")
-    monkeypatch.setattr(launcher.shutil, "which", lambda name: "claude" if state["claude"] else None)
-    monkeypatch.setattr(launcher, "message", lambda key, question=False: state["asked"].append(key)
-                        or state["answers"].get(key, False))
+    monkeypatch.setattr(launcher.shutil, "which", lambda name: name if name in state["tools"] else None)
+    monkeypatch.setattr(launcher, "message", lambda key, question=False, folder="": state["asked"].append(key)
+                        or state["folders"].append(folder) or state["answers"].get(key, False))
     monkeypatch.setattr(launcher, "run_visible", lambda bat, *a: state["calls"].append(("visible", bat.name, a)) or 0)
     monkeypatch.setattr(launcher, "run_hidden", lambda bat, *a: state["calls"].append(("hidden", bat.name, a))
                         or state["hidden"])
@@ -43,10 +43,23 @@ def test_ilk_kurulum_gorunur(fake, tmp_path):
     assert fake["calls"] == [("visible", "baslat.bat", ("--sohbet",))] and not fake["asked"]
 
 
-def test_python_ve_claude_eksikse_kurulum_betikleri(fake, tmp_path):
-    fake.update(pythons=[None, "C:/py/python.exe"], claude=False, answers={"python": True, "claude": True})
+def test_python_eksikse_kurulum_betigi(fake, tmp_path):
+    fake.update(pythons=[None, "C:/py/python.exe"], answers={"python": True})
     assert launcher.start(tmp_path) == 0
-    assert [c[1] for c in fake["calls"]] == ["1-Python-Kur.bat", "2-Claude-Kur.bat", "baslat.bat"]
+    assert [c[1] for c in fake["calls"]] == ["install-python.bat", "baslat.bat"]
+
+
+def test_hic_arac_yoksa_bilgi_verilir_kurulum_yapilmaz(fake, tmp_path):
+    fake["tools"] = set()
+    assert launcher.start(tmp_path) == 0
+    assert fake["asked"] == ["tools"] and fake["folders"] == [tmp_path / "setup"]
+    assert [c[1] for c in fake["calls"]] == ["baslat.bat"]
+
+
+@pytest.mark.parametrize("tool", launcher.CHAT_TOOLS)
+def test_herhangi_bir_arac_yeter(fake, tmp_path, tool):
+    fake["tools"] = {tool}
+    assert launcher.start(tmp_path) == 0 and not fake["asked"]
 
 
 def test_python_reddedilirse_hicbir_sey_calismaz(fake, tmp_path):

@@ -35,6 +35,7 @@ import asyncio
 import contextlib
 import logging
 import inspect
+import shutil
 from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -189,7 +190,7 @@ class Orkestrator:
         self.arama = Arama(self._db, self.bolumler, self.etiketler, self.arsiv)
         self.sikistirici = Sikistirici(
             self.arsiv, self.bolumler, self.olgular, self.etiketler, self.ayarlar,
-            lambda: self._saglayici(self.ayarlar.al("modeller.hafiza"), "hafiza"),
+            lambda: self._saglayici(self.hafiza_tanimi, "hafiza"),
             k["ad"], self._kullanici_adi, self.saat,
         )
         self.bakim = Bakim(self._db, self.olgular, self.ayarlar, self.kasa.yedekler, self.kasa.veritabani_yolu,
@@ -209,6 +210,16 @@ class Orkestrator:
     @property
     def sohbet_tanimi(self) -> str:
         return self.ayarlar.al("modeller.sohbet")
+
+    @property
+    def hafiza_tanimi(self) -> str:
+        """Hafıza işlerinin modeli. Kullanıcı ayara dokunmadıysa ve varsayılanın istediği Claude Code bu
+        bilgisayarda yoksa sohbet modeli kullanılır; yoksa özetleme arka planda sessizce hep başarısız olurdu."""
+        tanim = self.ayarlar.al("modeller.hafiza")
+        if ("modeller.hafiza" not in self.ayarlar.degisenler() and tanim.startswith("claude_cli:")
+                and shutil.which(self.ayarlar.al("claude_cli.komut")) is None):
+            return self.sohbet_tanimi
+        return tanim
 
     def sohbet_saglayicisi(self) -> Saglayici:
         return self._saglayici(self.sohbet_tanimi)

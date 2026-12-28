@@ -318,6 +318,7 @@ sistem promptundaki "Yeteneklerin" ve araç listesine bak, orada da yoksa yetkin
   Sahibi sonra bildirimleri Ayarlar → Bildirimler → "Bu cihazda aç" ile yeniden açar.
 
 ## Sürüm geçmişi (sana eklenenler)
+- v0.31.0 sonrası (sürüm numarası değişmeden): Claude artık şart değil; Tavren.exe ve baslat.bat sohbet aracı kurmaz. Kurulum dosyaları paketin `setup` klasöründe (Claude Code, Codex, Gemini CLI, opencode). Claude Code yoksa ve `modeller.hafiza` değiştirilmediyse hafıza işleri sohbet modeliyle yapılır.
 - v0.31.0: Eski / Yeni arayüz seçimi; sonrasında (sürüm numarası değişmeden) telefondan bağlanma sihirbazı ve panelden mod ekleme.
 - v0.30.0: İngilizce modu yerleşik oldu (yazarak İngilizce pratiği).
 - v0.29.0: Masa Oyunları modu (panelde satranç ve Marseille satrancı, oyuna özel sohbet, geçmiş, hafızaya işleme).

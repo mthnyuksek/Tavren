@@ -74,8 +74,8 @@ def dosyalar() -> dict[str, bytes]:
     sonuc["README.md"] = (SABLON / "README.md").read_bytes()
     sonuc["requirements.txt"] = (SABLON / "requirements.txt").read_bytes()
     sonuc["ModOlusturma.md"] = (SABLON / "ModOlusturma.md").read_bytes()
-    for bat in sorted(SABLON.glob("*.bat")):  # cmd LF satır sonlu dosyayı yanlış okuyabilir
-        sonuc[bat.name] = bat.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+    for bat in sorted(SABLON.rglob("*.bat")):  # cmd LF satır sonlu dosyayı yanlış okuyabilir
+        sonuc[bat.relative_to(SABLON).as_posix()] = bat.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
     return sonuc
 
 

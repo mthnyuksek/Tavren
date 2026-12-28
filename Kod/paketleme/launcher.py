@@ -2,7 +2,8 @@
 
 Uygulama kodu exe'ye gömülmez: her açılışta yanındaki `baslat.bat` çalışır (kurulum, kasa seçimi, tepsi). Kod
 değişince exe'yi yeniden derlemek gerekmez. Burada yalnızca bat'ın yapamadıkları var: kurulu bilgisayarda konsolu
-gizlemek, ilk kurulumda Python/Claude Code eksikse onların kurulum betiklerini önermek, anlaşılır hata kutusu.
+gizlemek, ilk kurulumda Python eksikse kurulum betiğini önermek, sohbet aracı yoksa kurulum klasörünü göstermek,
+anlaşılır hata kutusu.
 Sunucunun tek kopya olması ve pencere açma işi `tavren/kapi/tepsi.py`'dedir. Yalnızca standart kütüphane.
 """
 
@@ -19,6 +20,7 @@ from pathlib import Path
 
 TITLE = "Tavren"
 PYTHON_URL = "https://www.python.org/downloads/windows/"
+CHAT_TOOLS = ("claude", "codex", "gemini", "opencode")
 # Sürüm yeterliyse yorumlayıcının yolunu yazar.
 PROBE = "import sys; sys.exit(1) if sys.version_info < (3, 11) else print(sys.executable)"
 TEXTS = {
@@ -36,10 +38,12 @@ TEXTS = {
                       "PATH\" işaretli olsun), sonra Tavren.exe'yi yeniden aç.",
                       f"Python could not be installed or found.\n\nInstall it from {PYTHON_URL} (tick \"Add "
                       "python.exe to PATH\"), then start Tavren.exe again."),
-    "claude": ("Claude Code bulunamadı. Sohbet için gerekir (ücretli Claude aboneliği ya da Console hesabı ister).\n\n"
-               "Şimdi kurulsun mu? Başka bir sağlayıcı kullanacaksan \"Hayır\" de.",
-               "Claude Code was not found. Chat needs it (requires a paid Claude plan or a Console account).\n\n"
-               "Install it now? Choose \"No\" if you will use another provider."),
+    "tools": ("Sohbet aracı bulunamadı (Claude Code, Codex, Gemini CLI, opencode). Tavren yine de açılacak.\n\n"
+              "Kurulum dosyaları:\n{folder}\n\nSonra Ayarlar → Modeller'den bağlantını seç. API bağlantısı "
+              "kullanacaksan kurulum gerekmez.",
+              "No chat tool was found (Claude Code, Codex, Gemini CLI, opencode). Tavren will still open.\n\n"
+              "Setup files (in Turkish):\n{folder}\n\nThen pick your connection under Settings → Models. API "
+              "connections need no install."),
     "failed": ("Tavren başlatılamadı.\n\nNe olduğunu görmek için kurulum penceresiyle yeniden denensin mi?",
                "Tavren could not start.\n\nTry again in a visible window to see what went wrong?"),
 }
@@ -50,10 +54,10 @@ def text(key: str) -> str:
     return TEXTS[key][0 if turkish else 1]
 
 
-def message(key: str, question: bool = False) -> bool:
+def message(key: str, question: bool = False, folder: Path | str = "") -> bool:
     """İleti kutusu; soruysa "Evet" True döndürür."""
     flags = (0x04 | 0x20 if question else 0x30) | 0x10000  # YESNO|QUESTION ya da WARNING; öne gelsin
-    return ctypes.windll.user32.MessageBoxW(None, text(key), TITLE, flags) == 6
+    return ctypes.windll.user32.MessageBoxW(None, text(key).replace("{folder}", str(folder)), TITLE, flags) == 6
 
 
 def app_dir() -> Path | None:
@@ -115,21 +119,19 @@ def claude_folder() -> Path:
 
 
 def prepare(app: Path) -> bool:
-    """İlk kurulum öncesi: Python şart, Claude Code önerilir."""
+    """İlk kurulum öncesi: Python şart. Sohbet araçları kurulmaz; hiçbiri yoksa yalnızca bilgi verilir."""
     python = find_python()
     if python is None:
         if not message("python", question=True):
             return False
-        run_visible(app / "1-Python-Kur.bat")
+        run_visible(app / "setup" / "install-python.bat")
         python = find_python()
         if python is None:
             message("python_failed")
             return False
     add_to_path(os.path.dirname(python))
-    if not shutil.which("claude") and message("claude", question=True):
-        run_visible(app / "2-Claude-Kur.bat")
-        if claude_folder().is_dir():
-            add_to_path(str(claude_folder()))
+    if not any(shutil.which(tool) for tool in CHAT_TOOLS):
+        message("tools", folder=app / "setup")
     return True
 
 

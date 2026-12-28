@@ -741,7 +741,7 @@ export default {
   "#{0} zaten {1}.": "#{0} ist bereits {1}.",
   "#{0} siz bakarken değişmiş; yeni metnini görüp yeniden başlatın.": "#{0} wurde inzwischen geändert; sehen Sie sich den neuen Text an und starten Sie erneut.",
   "Liste şu an başka bir işlemce yazılıyor; birazdan yeniden dene.": "Die Liste wird gerade von einem anderen Vorgang geschrieben; gleich erneut versuchen.",
-  "Claude Code bulunamadı ({0}). Kurulu mu? Ayar: claude_cli.komut": "Claude Code nicht gefunden ({0}). Installiert? Einstellung: claude_cli.komut",
+  "Claude Code bulunamadı ({0}). Kur ya da Ayarlar → Modeller'den başka bir bağlantı seç.": "Claude Code nicht gefunden ({0}). Installieren Sie es oder wählen Sie unter Einstellungen → Modelle eine andere Verbindung.",
   "Son mesaj kullanıcı mesajı olmalı.": "Die letzte Nachricht muss vom Benutzer sein.",
   "Claude limiti: {0}": "Claude-Limit: {0}",
   "{0} hata döndürdü: {1}": "{0} meldete einen Fehler: {1}",

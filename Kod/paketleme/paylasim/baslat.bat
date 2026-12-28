@@ -21,7 +21,10 @@ if not defined TEMEL (
 echo tamam> ".venv\kuruldu"
 
 :calistir
-where claude >nul 2>nul || echo UYARI: "claude" komutu bulunamadi. Sohbet icin Claude Code kurulu ve giris yapilmis olmali (README).
+set "ARAC="
+for %%A in (claude codex gemini opencode) do where %%A >nul 2>nul && set "ARAC=1"
+if not defined ARAC echo BILGI: Sohbet araci bulunamadi (Claude Code, Codex, Gemini CLI, opencode). API baglantisi kullanmayacaksan kurulum dosyalari:
+if not defined ARAC echo   "%~dp0setup"
 "%PY%" -m tavren kasa bilgi >nul 2>nul && goto ac
 rem Eski kurulumun kasasi (AsistanKasa) duruyorsa o kullanilir; klasor tasinmaz, adi degismez.
 if not defined ASISTAN_YENI_KASA if exist "%USERPROFILE%\AsistanKasa\kasa.toml" set "ASISTAN_YENI_KASA=%USERPROFILE%\AsistanKasa"

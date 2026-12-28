@@ -161,7 +161,7 @@ class ClaudeCLI(Saglayici):
         yol = shutil.which(komut_adi)
         if yol is None:
             raise YapilandirmaHatasi(
-                f"Claude Code bulunamadı ({komut_adi!r}). Kurulu mu? Ayar: claude_cli.komut"
+                f"Claude Code bulunamadı ({komut_adi!r}). Kur ya da Ayarlar → Modeller'den başka bir bağlantı seç."
             )
         if kasa is not None:
             klasor = kasa.sistem / "claude_cli"

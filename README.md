@@ -21,10 +21,17 @@ Tavren is a self-hosted personal assistant that runs on your own computer.
 
 1. Download `Tavren.zip` from the [Releases](../../releases) page.
 2. Right click it, choose **Extract All**, and pick a permanent folder. Do not run it from inside the zip.
-3. Double click `Tavren.exe`. If Python 3.11+ or Claude Code is missing it offers to install them, then sets itself up
-   and opens in its own window.
-4. Chat needs a signed-in Claude Code (paid Claude plan or Console account): run `claude` once in a terminal and sign
-   in.
+3. Double click `Tavren.exe`. If Python 3.11+ is missing it offers to install it, then sets itself up and opens in its
+   own window.
+4. Chat needs one connection; Claude is not required. Install and sign in to one of these with the matching script in
+   the `setup` folder, or use an API connection:
+   - Claude Code (paid Claude plan or Console account): `install-claude.bat`, then run `claude` once.
+   - Codex CLI (ChatGPT account, Node.js): `install-codex.bat`, then `codex login`.
+   - Gemini CLI (Gemini API key in `GEMINI_API_KEY`, Node.js 20+; not yet tried with a real account):
+     `install-gemini.bat`.
+   - opencode (Node.js; free models need no sign-in): `install-opencode.bat`.
+5. Claude is the default model. If you use something else, pick it under **Ayarlar → Modeller** (Settings → Models)
+   before the first message.
 
 The exe is not code signed, so Windows SmartScreen may warn you: **More info** → **Run anyway**. Closing the window
 keeps Tavren running in the system tray; right click the icon to quit. The setup windows are currently in Turkish.

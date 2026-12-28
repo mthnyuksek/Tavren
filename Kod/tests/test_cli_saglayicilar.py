@@ -9,7 +9,9 @@ from pathlib import Path
 import pytest
 
 from tavren.cekirdek.ayarlar import Ayarlar
+from tavren.cekirdek import orkestrator
 from tavren.cekirdek.kasa import Kasa
+from tavren.cekirdek.orkestrator import Orkestrator
 from tavren.saglayicilar import gemini_cli, kayit, opencode
 from tavren.saglayicilar.gemini_cli import GeminiCLI
 from tavren.saglayicilar.opencode import OpenCode
@@ -140,3 +142,19 @@ def test_katalog_ve_uyarilar(tmp_path, monkeypatch):
         kayit.olustur("gemini_cli:--yolo", a, kasa)
     monkeypatch.setattr(OpenCode, "program_yolu", classmethod(lambda c, a: None))
     assert "bulunamadı" in OpenCode.katalog(a).durum
+
+
+def test_claude_yokken_hafiza_isleri_sohbet_modeliyle(tmp_path, monkeypatch):
+    """Dokunulmamış varsayılan hafıza modeli, Claude Code yoksa sohbet modeline düşer; elle seçilen korunur."""
+    kasa = Kasa.olustur(tmp_path / "K")
+    a = Ayarlar(kasa)
+    a.ayarla("modeller.sohbet", "codex_cli:deneme")
+    ork = Orkestrator(kasa)
+    monkeypatch.setattr(orkestrator.shutil, "which", lambda ad: None)
+    assert ork.hafiza_tanimi == "codex_cli:deneme"
+    ork.ayarlar.ayarla("modeller.hafiza", "claude_cli:sonnet")
+    assert ork.hafiza_tanimi == "claude_cli:sonnet"
+    ork.ayarlar.sifirla("modeller.hafiza")
+    monkeypatch.setattr(orkestrator.shutil, "which", lambda ad: "claude")
+    assert ork.hafiza_tanimi == "claude_cli:haiku"
+    asyncio.run(ork.kapat())

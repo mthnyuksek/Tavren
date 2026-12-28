@@ -1,7 +1,7 @@
 @echo off
 rem Tavren: Python 3.11 ya da yenisi yoksa resmi kaynaktan (winget) kurar.
 setlocal
-title Tavren - 1. adim: Python
+title Tavren - Python
 
 set "BULUNDU="
 call py -3 -c "import sys; sys.exit(sys.version_info < (3, 11))" >nul 2>nul && set "BULUNDU=py -3"
@@ -10,7 +10,7 @@ if defined BULUNDU (
   echo Python zaten kurulu, bir sey yapmaya gerek yok.
   call %BULUNDU% --version
   echo.
-  echo Sirada: 2-Claude-Kur.bat
+  echo Sirada: Tavren.exe ya da baslat.bat
   goto son
 )
 
@@ -24,7 +24,7 @@ if errorlevel 1 goto hata
 echo.
 echo Python kuruldu.
 echo ONEMLI: "python" komutu ancak YENI acilan pencerede calisir (PATH yeni pencerede gecerli olur).
-echo Bu pencereyi kapat, sonra 2-Claude-Kur.bat dosyasina cift tikla.
+echo Bu pencereyi kapat. Tavren.exe kendisi devam eder; elle kuruyorsan baslat.bat dosyasina cift tikla.
 goto son
 
 :elle
