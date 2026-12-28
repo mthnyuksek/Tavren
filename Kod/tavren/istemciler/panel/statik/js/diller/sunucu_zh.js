@@ -1,5 +1,6 @@
 // 简体中文: sunucunun kullanıcı için yazdığı metinler (dil.js sunucudan()). Anahtarları tests/sunucu_metinleri.py toplar.
 export default {
+  "Kasa değiştirmek için paneli bu bilgisayarda yönetim panelindeki \"Aç\" ile aç.": "要切换保险库，请在此电脑上通过管理面板中的“打开”来打开面板。",
   "Modeller": "模型",
   "Ana sohbet modeli: önce bağlantıyı, sonra modeli seç. Gemini API ve OpenAI uyumlu bağlantılar araç kullanamaz.": "主聊天模型：先选择连接，再选择模型。Gemini API 和兼容 OpenAI 的连接无法使用工具。",
   "Arka plan işleri (özetleme, etiketleme) için ucuz/hızlı model.": "用于后台任务（摘要、打标签）的便宜/快速模型。",

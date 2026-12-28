@@ -131,12 +131,25 @@ class Erisim:
         self._denemeler.setdefault(ip, []).append(self.saat())
 
     # ------------------------------------------------------------------ oturumlar
-    def oturum_ac(self, cihaz: str = "") -> str:
+    def oturum_ac(self, cihaz: str = "", biletli: bool = False) -> str:
         anahtar = secrets.token_urlsafe(32)
         simdi = self.saat()
         self._veri["oturumlar"][_ozet(anahtar)] = {"olusturma": simdi, "son": simdi, "cihaz": cihaz[:200]}
+        if biletli:
+            self._veri["oturumlar"][_ozet(anahtar)]["biletli"] = True
         self._yaz()
         return anahtar
+
+    def biletli_yap(self, anahtar: str) -> None:
+        """Bu oturumun tarayıcısı tek kullanımlık biletle de gelmiş (bkz. `biletli_mi`)."""
+        kayit = self._veri["oturumlar"].get(_ozet(anahtar))
+        if kayit is not None and not kayit.get("biletli"):
+            kayit["biletli"] = True
+            self._yaz()
+
+    def biletli_mi(self, anahtar: str | None) -> bool:
+        """Geçerli ve biletle açılmış oturum mu: kasa klasörüne yazabilen biri açmış (yalnızca şifre yetmez)."""
+        return self.oturum_dogrula(anahtar) and bool(self._veri["oturumlar"][_ozet(anahtar)].get("biletli"))
 
     def oturum_dogrula(self, anahtar: str | None) -> bool:
         if not anahtar:

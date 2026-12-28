@@ -525,6 +525,15 @@ def _yonetim_yardimci(a: argparse.Namespace) -> None:
         raise CliHatasi("yeniden başlatılamadı")
 
 
+def _yonetim_gecis(a: argparse.Namespace) -> None:
+    """Gizli: sohbet panelinden kasa değiştirmenin yardımcısı; sonucu tek satır JSON yazar."""
+    import json
+    from tavren.kapi.gecis import yardimci
+    klasor = _kapi_klasoru(a)
+    _kapi_gunluk(klasor, False, "yonetim.log")
+    print(json.dumps(yardimci(klasor, a.kasa)))
+
+
 def _kasa_yeniden_baslat(a: argparse.Namespace) -> None:
     """asistan kasa yeniden-baslat: kasayı (kendi kasası dahil) penceresiz yeniden başlatır. Ayrık bir yardımcı
     süreç bu komut bittikten sonra eski süreç ağacını durdurur ve yenisini açar; yardımcı eski ağaçla birlikte ölmez."""
@@ -1284,6 +1293,10 @@ def _ayristirici() -> argparse.ArgumentParser:
     k.add_argument("--ust-pid", dest="ust_pid", type=int)
     k.add_argument("--klasor")
     k.set_defaults(fn=_yonetim_yardimci)
+    k = ya.add_parser("_gecis")
+    k.add_argument("--kasa")
+    k.add_argument("--klasor")
+    k.set_defaults(fn=_yonetim_gecis)
 
     tg = alt.add_parser("telegram", help="Telegram botu (telefondan yazmak için)").add_subparsers(dest="alt", required=True)
     k = tg.add_parser("baglan", help="bot token'ını gir ve kendi Telegram hesabını eşleştir")

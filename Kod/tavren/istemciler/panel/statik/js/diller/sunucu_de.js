@@ -1,5 +1,6 @@
 // Deutsch: sunucunun kullanıcı için yazdığı metinler (dil.js sunucudan()). Anahtarları tests/sunucu_metinleri.py toplar.
 export default {
+  "Kasa değiştirmek için paneli bu bilgisayarda yönetim panelindeki \"Aç\" ile aç.": "Um den Tresor zu wechseln, öffne das Panel auf diesem Computer über „Öffnen“ im Verwaltungspanel.",
   "Modeller": "Modelle",
   "Ana sohbet modeli: önce bağlantıyı, sonra modeli seç. Gemini API ve OpenAI uyumlu bağlantılar araç kullanamaz.": "Haupt-Chatmodell: zuerst die Verbindung, dann das Modell wählen. Die Gemini API und OpenAI-kompatible Verbindungen können keine Werkzeuge verwenden.",
   "Arka plan işleri (özetleme, etiketleme) için ucuz/hızlı model.": "Günstiges/schnelles Modell für Hintergrundaufgaben (Zusammenfassen, Verschlagworten).",

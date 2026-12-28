@@ -8,6 +8,7 @@ import { al, gonder, akisiBaslat, akisiDurdur, olaylar, acilisVerisi } from "./a
 import { el, pencereKapat, bildir } from "./araclar.js";
 import { gorunurlukBaslat } from "./bildirim.js";
 import { onaylariBaslat } from "./onay.js";
+import { gecisBaslat } from "./kasa_gecisi.js";
 import { asistanAdi, asistanAdiAyarla, asistanFotoAyarla } from "./asistan.js";
 import { IKONLAR, ikon, ikonAdi, tumSekmeler, duzenle, TELEFON_SORGUSU } from "./sekme_bilgisi.js";
 import { mdEleman } from "./markdown.js";
@@ -289,6 +290,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") pencereKap
 let basladi = false;
 async function basla() {
   akisiBaslat();
+  gecisBaslat();
   gorunurlukBaslat(); // panel önde mi: sunucu önde açıkken bildirim göndermez
   // Asistan adı görünümler çizilmeden gelsin (yazılarda geçiyor); durum alınamazsa yedek adla devam.
   // durum ve sekme düzeni birlikte (ikisi de açılışta gömülü gelmişse istek yok)

@@ -2,6 +2,11 @@
 export default {
   // api
   "Sunucuya ulaşılamadı.": "Não foi possível acessar o servidor.",
+  // kasa_gecisi
+  "Kasa değiştir": "Trocar de cofre",
+  "{0} açılıyor…": "Abrindo {0}…",
+  "Yönetim paneli açılıyor…": "Abrindo o painel de gerenciamento…",
+  "Yönetim paneli / kasaları yönet": "Painel de administração / gerenciar cofres",
   // app
   "Mod sekmesi yüklenemedi. Ayarlar → Modlar'dan modun açık ve onaylı olduğuna bak.": "Não foi possível carregar a aba do mod. Veja em Configurações → Mods se o mod está ligado e aprovado.",
   "Diğer sekmeler": "Outras abas",

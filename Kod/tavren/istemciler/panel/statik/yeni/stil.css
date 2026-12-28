@@ -79,7 +79,7 @@
   margin: 0; color: var(--metin); font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
 }
-@media (min-width: 761px) { [data-arayuz] .ust .marka, [data-arayuz] .ust .tema-dugmesi { display: none; } }
+@media (min-width: 761px) { [data-arayuz] .ust .marka, [data-arayuz] .ust .tema-dugmesi, [data-arayuz] .ust .gecis-dugmesi { display: none; } }
 
 [data-arayuz] .icerik { padding: 24px max(24px, calc((100% - var(--genislik)) / 2)) 40px; }
 [data-arayuz] .icerik.tam { padding: 0 max(24px, calc((100% - 860px) / 2)); }

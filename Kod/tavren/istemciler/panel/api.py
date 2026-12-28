@@ -41,7 +41,7 @@ from tavren.istemciler.panel.bildirim import Bildirici, BildirimHatasi, endpoint
 from tavren.istemciler.panel.erisim import Erisim, ErisimHatasi, yerel_mi
 from tavren.istemciler.panel.telefon import TelefonHatasi, TelefonKurulumu, otomatik_izinli
 from tavren.istemciler.panel.mod_yurutucu import ModIsleri
-from tavren.kapi import arka_uc, surecler
+from tavren.kapi import arka_uc, gecis, surecler
 from tavren.istemciler.panel.http import Cevap, HttpHatasi, Istek, SSEAkisi, Yonlendirici
 from tavren.saglayicilar import kayit as saglayici_kaydi
 from tavren.saglayicilar.temel import AracCagrisi, Bitti, MetinParcasi, SaglayiciHatasi
@@ -337,9 +337,10 @@ class PanelApi:
                                            "terminalden (asistan panel ac) yeniden aç.", "bilet")
             c = Cevap(303, b"", "text/plain; charset=utf-8", [("Location", "/"), ("Cache-Control", "no-store"),
                                                               ("Referrer-Policy", "no-referrer")])
-            if self.erisim.oturum_dogrula(self._anahtar(istek)):
+            if self.erisim.oturum_dogrula(anahtar := self._anahtar(istek)):
+                self.erisim.biletli_yap(anahtar)
                 return c
-            return self._cerezli(c, istek, self.erisim.oturum_ac(istek.basliklar.get("user-agent", "")))
+            return self._cerezli(c, istek, self.erisim.oturum_ac(istek.basliklar.get("user-agent", ""), biletli=True))
         if (yerel and not self.erisim.sifre_var and self.ork.ayarlar.al("panel.yalniz_bilet")
                 and istek.yol != "/api/uyandir"  # kendi token'ını ister
                 and not self.erisim.oturum_dogrula(self._anahtar(istek))):
@@ -367,6 +368,17 @@ class PanelApi:
             raise HttpHatasi(403, "Uzaktan erişim için önce bu bilgisayardan bir panel şifresi belirle.",
                              "sifre_gerekli")
 
+    def _gecis_izinli(self, istek: Istek) -> bool:
+        """Kasa listesi ve geçişi: yalnızca bu bilgisayardan, doğrudan (kapı, vekil, Tailscale yok) ve biletle
+        açılmış oturumla. Yönetim paneli de yalnızca bu bilgisayarda biletle/anahtarla açılır; başka kasanın
+        şifresini bilmek ya da porta erişebilmek diğer kasaları açmaya yetmez."""
+        return (not self._kapidan(istek) and yerel_mi(istek.istemci_ip, istek.basliklar)
+                and self.erisim.biletli_mi(self._anahtar(istek)))
+
+    def _gecis_denetle(self, istek: Istek) -> None:
+        if not self._gecis_izinli(istek):
+            raise HttpHatasi(403, "Kasa değiştirmek için paneli bu bilgisayarda yönetim panelindeki \"Aç\" ile aç.",
+                             "gecis_yok")
 
     def _kisitli_misafir(self, istek: Istek) -> bool:
         """Kısıtlı modda (panel_ayarlari kapalı) bu bilgisayar dışından gelen istek mi."""
@@ -1258,6 +1270,38 @@ class PanelApi:
             await self._ayarlari_yenile()
             return Cevap.json({"mod": {"ad": m.ad, "baslik": m.baslik}, "islem": islem, "atlanan": atlanan,
                                "modlar": modlar.durum(self.ork.ayarlar)}, 201)
+
+        # --- kasa değiştirme (kapi/gecis.py): yönetim panelinin listesi ve "Aç" akışı
+        gecis_kilidi = asyncio.Lock()  # art arda iki tık aynı kasayı iki kez başlatmasın
+
+        @y.ekle("GET", "/api/gecis")
+        async def gecis_listesi(i: Istek) -> Cevap:
+            if not self._gecis_izinli(i):
+                return Cevap.json({"izin": False, "kasalar": []})
+            kasalar = await asyncio.to_thread(gecis.liste, gecis.kapi_klasoru(), self.kasa.kok)
+            return Cevap.json({"izin": True, "kasalar": kasalar})
+
+        @y.ekle("POST", "/api/gecis")
+        async def gecis_yap(i: Istek) -> Cevap:
+            self._gecis_denetle(i)
+            klasor = gecis.kapi_klasoru()
+            try:
+                kok = gecis.kok_bul(klasor, str(i.json().get("kimlik", "")))
+                async with gecis_kilidi:
+                    port = (await asyncio.to_thread(gecis.yardimci_calistir, klasor, kok))["port"]
+                adres = await asyncio.to_thread(bilet.adres, Path(kok) / "Sistem", port)
+            except (gecis.GecisHatasi, OSError) as e:
+                raise HttpHatasi(409, str(e)) from e
+            return Cevap.json({"adres": adres})
+
+        @y.ekle("POST", "/api/gecis/yonetim")
+        async def gecis_yonetim(i: Istek) -> Cevap:
+            self._gecis_denetle(i)
+            try:
+                await asyncio.to_thread(gecis.yardimci_calistir, gecis.kapi_klasoru())
+            except (gecis.GecisHatasi, OSError) as e:
+                raise HttpHatasi(409, str(e)) from e
+            return Cevap.json({"tamam": True})
 
         # --- arayüz (v0.16): sekme düzeni + mod sekmeleri
         @y.ekle("GET", "/api/arayuz")

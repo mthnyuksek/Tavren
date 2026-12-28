@@ -2,6 +2,11 @@
 export default {
   // api
   "Sunucuya ulaşılamadı.": "无法连接服务器。",
+  // kasa_gecisi
+  "Kasa değiştir": "切换保险库",
+  "{0} açılıyor…": "正在打开 {0}…",
+  "Yönetim paneli açılıyor…": "正在打开管理面板…",
+  "Yönetim paneli / kasaları yönet": "管理面板 / 管理保险库",
   // app
   "Mod sekmesi yüklenemedi. Ayarlar → Modlar'dan modun açık ve onaylı olduğuna bak.": "无法加载模组的标签页。请在“设置 → 模组”中确认该模组已开启并已批准。",
   "Diğer sekmeler": "其他标签页",

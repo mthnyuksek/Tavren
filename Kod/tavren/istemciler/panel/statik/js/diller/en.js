@@ -2,6 +2,11 @@
 export default {
   // api
   "Sunucuya ulaşılamadı.": "Can't reach the server.",
+  // kasa_gecisi
+  "Kasa değiştir": "Switch vault",
+  "{0} açılıyor…": "Opening {0}…",
+  "Yönetim paneli açılıyor…": "Opening the management panel…",
+  "Yönetim paneli / kasaları yönet": "Management panel / manage vaults",
   // app
   "Mod sekmesi yüklenemedi. Ayarlar → Modlar'dan modun açık ve onaylı olduğuna bak.": "The mod's tab couldn't be loaded. Check in Settings → Mods that the mod is on and approved.",
   "Diğer sekmeler": "Other tabs",

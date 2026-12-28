@@ -2,6 +2,11 @@
 export default {
   // api
   "Sunucuya ulaşılamadı.": "Der Server ist nicht erreichbar.",
+  // kasa_gecisi
+  "Kasa değiştir": "Tresor wechseln",
+  "{0} açılıyor…": "{0} wird geöffnet…",
+  "Yönetim paneli açılıyor…": "Verwaltung wird geöffnet…",
+  "Yönetim paneli / kasaları yönet": "Verwaltungspanel / Tresore verwalten",
   // app
   "Mod sekmesi yüklenemedi. Ayarlar → Modlar'dan modun açık ve onaylı olduğuna bak.": "Der Tab des Mods konnte nicht geladen werden. Prüfen Sie unter Einstellungen → Mods, ob der Mod eingeschaltet und genehmigt ist.",
   "Diğer sekmeler": "Weitere Tabs",

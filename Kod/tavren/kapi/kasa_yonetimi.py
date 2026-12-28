@@ -321,6 +321,7 @@ class KasaYonetimi:
             gunluk.ORTAM_DOSYA: str(dosya),
             gunluk.ORTAM_AZAMI: str(int(self.ayarlar.al("yonetim.gunluk_azami_kb")) * 1024),
             gunluk.ORTAM_YEDEK: str(int(self.ayarlar.al("yonetim.gunluk_yedek"))),
+            "ASISTAN_KAPI_KLASORU": str(self.klasor),  # panelden kasa değiştirme aynı listeyi görsün (gecis.py)
             "PYTHONIOENCODING": "utf-8",
             "PYTHONUNBUFFERED": "1",
         })

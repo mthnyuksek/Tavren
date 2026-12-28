@@ -191,7 +191,8 @@ pre { background: var(--arka-2); border: 1px solid var(--cizgi); padding: .8em 1
 .dugme.hayalet { background: transparent; border-color: transparent; color: var(--soluk); }
 .dugme.hayalet:hover { color: var(--metin); background: var(--yuzey-2); }
 .dugme.kucuk { padding: 4px 10px; font-size: .87em; border-radius: 9px; }
-.tema-dugmesi { padding: 6px; border-radius: 10px; }
+.tema-dugmesi, .gecis-dugmesi { padding: 6px; border-radius: 10px; }
+.gecis-dugmesi svg { display: block; width: 18px; height: 18px; }
 a.dugme { text-decoration: none; display: inline-flex; align-items: center; }
 
 /* girdiler */
@@ -455,6 +456,22 @@ input[type=search].mesaj-arama-girdi:focus { outline: none; border-color: var(--
 .diger-izgara a svg { width: 24px; height: 24px; }
 .diger-izgara a:hover, .diger-izgara a:focus-visible { background: var(--yuzey-2); color: var(--metin); }
 .diger-izgara a.etkin { background: var(--vurgu-zemin); color: var(--vurgu); }
+
+/* kasa değiştir menüsü: düğmenin üstünde (konumu js/kasa_gecisi.js verir); dar ekranda ⋯ gibi alttan sayfa */
+@media (min-width: 761px) {
+  .gecis-menu { top: auto; left: var(--gecis-sol, 10px); bottom: var(--gecis-alt, 60px); width: 260px; max-height: calc(100vh - 80px); }
+}
+.gecis-liste { display: flex; flex-direction: column; gap: 2px; }
+.gecis-liste button {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px; border: 0; border-radius: 10px;
+  background: transparent; color: var(--metin); font: inherit; text-align: left; cursor: pointer;
+}
+.gecis-liste button:hover, .gecis-liste button:focus-visible { background: var(--yuzey-2); }
+.gecis-liste button:disabled { opacity: .5; cursor: default; }
+.gecis-liste button.etkin { background: var(--vurgu-zemin); color: var(--vurgu); }
+.gecis-ad { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gecis-ad small { margin-left: 6px; color: var(--soluk); }
+.gecis-liste .gecis-yonet { margin-top: 6px; border-top: 1px solid var(--cizgi); border-radius: 0 0 10px 10px; color: var(--soluk); }
 
 /* ======================================================================== 10. Ayarlar */
 .ayarlar-kok { --ayar-menu: 250px; }
