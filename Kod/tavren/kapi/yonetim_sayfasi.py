@@ -54,7 +54,7 @@ main{max-width:47rem;margin:auto;padding:2rem 1.25rem 6rem}
 .yuz.hata .g{fill:none;stroke:var(--kotu);stroke-width:2.6}.yuz.hata .k{stroke:var(--kotu)}
 @media (prefers-reduced-motion:no-preference){.yuz.basliyor{animation:n 1s ease-in-out infinite alternate}@keyframes n{to{opacity:.45}}}
 section{background:var(--yuzey);border:1px solid var(--cizgi);border-radius:14px;margin-top:1.1rem}
-section>.sb{padding:1.05rem 1.2rem .2rem}section>.sb p{color:var(--soluk);font-size:.9rem;margin-top:.15rem}
+section>.sb{padding:1.05rem 1.2rem .2rem}section>.sb p{color:var(--soluk);font-size:.9rem;margin-top:.15rem;overflow-wrap:anywhere}
 .ic{padding:.8rem 1.2rem 1.15rem}.ic.tek{padding-top:1.15rem}
 .sat{display:flex;align-items:center;gap:.6rem 1rem;padding:.8rem 1.2rem}.sat+.sat,.duz-ed+.sat,.sat+details{border-top:1px solid var(--cizgi)}
 .sat>div:first-child{flex:1;min-width:0}.sat .e{font-weight:550}.sat .a{color:var(--soluk);font-size:.88rem;overflow-wrap:anywhere}
@@ -147,7 +147,7 @@ async function api(yol, govde, yontem = govde === undefined ? "GET" : "POST") {
 
 // ---------- durum
 // k: /api/kasalar · d: /api/durum · ed: kasa sayfasında açık form · form: o formun düğümü (yenilemede yazılan kaybolmasın)
-const S = { k: null, d: null, metin: "", ed: null, form: null, taslak: {}, inceleme: null, oneri: null, mesgul: new Map(), detay: new Map(), bitti: null };
+const S = { k: null, d: null, metin: "", ed: null, form: null, taslak: {}, inceleme: null, oneri: null, bulunan: null, elle: null, mesgul: new Map(), detay: new Map(), bitti: null };
 const yer = () => (location.hash.slice(1) || "kasalar").split("/");
 const git = (h) => { if (location.hash === "#" + h) ciz(true); else location.hash = h; };
 const kasaYolu = (k) => `kasa/${encodeURIComponent(k.anahtar)}`;
@@ -448,13 +448,13 @@ function ekranYeni() {
 function ekranEkle() {
   const y = S.inceleme;
   const incele = async (kok) => { S.inceleme = await api("/api/kasa", { kok }); ciz(); $("form[data-ekle] button")?.focus(); };
+  const ara = () => { S.bulunan = null; ciz(); bulunanlariAl(); };
   const bak = form("ic tek form", alan("kok", cev("Kasa klasörü"), { ...ADSIZ, value: y?.kok ?? "" }, cev("İçinde kasa.toml bulunan klasör.")), el("button", { sinif: y ? "d" : "d ana" }, cev("Klasöre bak")), async (f) => {
     const kok = f.elements.kok.value.trim();
     if (!kok) throw new AlanHatasi(cev("Klasörü yaz."), "kok");
     await incele(kok);
   });
-  const oneriler = S.oneri.oneriler.filter((o) => o.kok !== y?.kok);
-  const ic = [geri(), el("div", { sinif: "bas" }, baslik(cev("Var olan kasayı ekle"), el("p", { sinif: "soluk" }, cev("Klasör yerinde kalır, içindekiler değişmez.")))), el("section", {}, bak)];
+  const ic = [geri(), el("div", { sinif: "bas" }, baslik(cev("Var olan kasayı ekle"), el("p", { sinif: "soluk" }, cev("Klasör yerinde kalır, içindekiler değişmez."))))];
   if (y) {
     const f = form("ic form", [el("p", {}, y.kisitli ? cev("Kısıtlı kasa.") : cev("Kısıtlama yok: bu kasada her şey yapılabilir."), " ", y.hesaplar.length ? cev`Hesabı: ${y.hesaplar.join(", ")}` : cev("Hesabı yok, yalnızca bu bilgisayarda açılır.")),
       alan("port", cev("Port"), { type: "number", min: 1024, max: 65535, value: y.onerilen_port }), secim("acilista", cev("Bilgisayar açılınca başlat"), false)],
@@ -473,8 +473,14 @@ function ekranEkle() {
       await incele(y.kok);
     }))));
   }
-  if (oneriler.length) ic.push(bolum(cev("Bulunan kasalar"), cev("Listedeki kasaların yanında duran ya da hesabı olan kasalar."), oneriler.map((o) => el("button", { type: "button", sinif: "oneri",
-    onclick: () => incele(o.kok).catch((e) => mesaj(e.message, true)) }, el("strong", {}, o.ad), el("span", { sinif: "blok soluk kucuk" }, o.kok)))));
+  const bulunan = S.bulunan?.filter((o) => o.kok !== y?.kok);
+  ic.push(bolum(cev("Bulunan kasalar"), !bulunan ? cev("Aranıyor…") : bulunan.length ? cev("Eklemek istediğini seç.") : cev("Olağan yerlerde başka kasa bulunamadı. Klasörünü aşağıya yazabilirsin."),
+    el("div", { sinif: "ic" }, dugme(cev("Yeniden ara"), ara, "", { disabled: !bulunan, "data-odak": "ara" })),
+    (bulunan ?? []).map((o) => el("button", { type: "button", sinif: "oneri", "data-odak": `bulunan:${o.kok}`,
+      onclick: () => incele(o.kok).then(() => scrollTo(0, 0), (e) => mesaj(e.message, true)) }, el("strong", {}, o.ad), el("span", { sinif: "blok soluk kucuk" }, o.kok)))));
+  // Elle yazma: aynı düğüm kalsın, arama bitince yazılan kaybolmasın.
+  S.elle ??= el("section", {}, el("div", { sinif: "sb" }, el("h2", {}, cev("Klasörü elle yaz"))), bak);
+  ic.push(S.elle);
   return kabuk("kasalar", ic);
 }
 
@@ -570,13 +576,19 @@ function ciz(yeniEkran = false) {
   scrollTo(0, y);
   if (odak) (odak.isConnected ? odak : anahtarAdi ? $(`[data-odak="${CSS.escape(anahtarAdi)}"]`, kok) : null)?.focus({ preventScroll: true });
 }
+// Arama birkaç saniye sürebilir; ekran beklemeden çizilir.
+async function bulunanlariAl() {
+  try { S.bulunan = (await api("/api/kasalar/bulunan")).kasalar; } catch (e) { S.bulunan = []; mesaj(e.message, true); }
+  if (yer()[0] === "ekle") ciz();
+}
 const formEkrani = () => ["yeni", "ekle"].includes(yer()[0]);
 async function gecis() {
-  S.ed = S.form = S.inceleme = S.oneri = null;
+  S.ed = S.form = S.inceleme = S.oneri = S.bulunan = S.elle = null;
   S.taslak = {};
   if ($("#dlg").open) kutuKapat();
   if (formEkrani()) try { S.oneri = await api("/api/kasalar/oneriler"); } catch (e) { mesaj(e.message, true); }
   ciz(true);
+  if (yer()[0] === "ekle") bulunanlariAl();
 }
 window.addEventListener("hashchange", gecis);
 document.title = cev("Tavren · Yönetim paneli");

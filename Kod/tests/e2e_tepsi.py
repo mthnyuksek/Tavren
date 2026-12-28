@@ -20,7 +20,7 @@ from pathlib import Path
 sys.stdout.reconfigure(encoding="utf-8")
 KOK = Path(tempfile.mkdtemp(prefix="asistan_tepsi_e2e_")).resolve()
 os.environ.update({"ASISTAN_YAPILANDIRMA": str(KOK / "yap"), "ASISTAN_ORTAK": str(KOK / "ortak"),
-                   "ASISTAN_BASLANGIC_KLASORU": str(KOK / "baslangic")})
+                   "ASISTAN_BASLANGIC_KLASORU": str(KOK / "baslangic"), "ASISTAN_KASA_ARAMA": ""})
 os.environ.pop("ASISTAN_UYARI_YOK", None)
 sys.path.insert(0, str(Path(__file__).parent))
 

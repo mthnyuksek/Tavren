@@ -28,7 +28,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
-from tavren.cekirdek import platform
+from tavren.cekirdek import platform, yapilandirma
 from tavren.kapi import gunluk, surecler
 from tavren.kapi.ayarlar import KapiAyarlari, varsayilan_klasor
 from tavren.kapi.hesaplar import HesapHatasi, kasa_anahtari, kasa_bilgisi
@@ -244,6 +244,7 @@ class KasaYonetimi:
             kayit = {"kok": kb["kok"], "port": port, "acilista": bool(acilista)}
             v["kasalar"].append(kayit)
             self._liste_yaz(v)
+            yapilandirma.kasa_hatirla(kb["kok"])
             return kayit
 
     @staticmethod
@@ -289,6 +290,9 @@ class KasaYonetimi:
             kalan = [k for k in v["kasalar"] if kasa_anahtari(k["kok"]) != anahtar]
             if len(kalan) == len(v["kasalar"]):
                 raise YonetimHatasi("Kasa listede yok.")
+            for silinen in v["kasalar"]:
+                if silinen not in kalan:
+                    yapilandirma.kasa_hatirla(silinen["kok"])
             v["kasalar"] = kalan
             self._liste_yaz(v)
             self._kayit_yaz(anahtar, None)

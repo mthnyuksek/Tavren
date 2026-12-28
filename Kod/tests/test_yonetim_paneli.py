@@ -90,7 +90,8 @@ def test_var_olan_kasa_onerilir_ve_eklenir(tmp_path, yonetim_ortami):  # noqa: F
             y.hesaplar.ekle("misafir", PAROLA, c.kok, False, 9399)
             (tmp_path / "bir" / "bos").mkdir()
             g = await api("/api/kasalar/oneriler")
-            assert {o["kok"] for o in g["oneriler"]} == {str(b.kok), str(c.kok)}
+            bulunan = (await api("/api/kasalar/bulunan"))["kasalar"]
+            assert {o["kok"] for o in bulunan} == {str(b.kok), str(c.kok)}
             assert g["klasor"] == str(tmp_path / "bir") + os.sep and g["port"] >= 8765
             assert [h["ad"] for h in (await api("/api/kasalar"))["sahipsiz_hesaplar"]] == ["misafir"]
             # inceleme hiçbir şey yazmaz

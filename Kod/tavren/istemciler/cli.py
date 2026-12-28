@@ -309,6 +309,7 @@ def _panel(a: argparse.Namespace) -> None:
     kasa = _kasa_bul(a.kasa)
     # Kasanın alt süreçleri (claude → komut) hangi kasada çalıştıklarını bilsin: asistan kasa yeniden-baslat
     os.environ["ASISTAN_KASA"] = str(kasa.kok)
+    yapilandirma.kasa_hatirla(kasa.kok)
     _gunluk_kur(kasa, a.ayrinti)
     _model_uyarilari(Ayarlar(kasa))
     try:

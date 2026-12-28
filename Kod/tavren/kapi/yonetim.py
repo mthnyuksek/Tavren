@@ -38,7 +38,7 @@ from tavren.cekirdek import kisitlama, yapilandirma
 from tavren.cekirdek.ayarlar import AyarHatasi
 from tavren.istemciler.panel import bilet
 from tavren.istemciler.panel.http import Cevap, HttpHatasi, Istek, Yonlendirici, baslat
-from tavren.kapi import baslatici
+from tavren.kapi import baslatici, kasa_arama
 from tavren.kapi import kaynak as kaynak_mod
 from tavren.kapi.ayarlar import KAPI_SEMA, KapiAyarlari
 from tavren.kapi.hesaplar import Hesaplar, HesapHatasi, kasa_anahtari, kasa_bilgisi
@@ -249,23 +249,14 @@ class Yonetim:
                        else "Yalnızca bu bilgisayar."),
         }
 
-    def _oneriler(self) -> list[dict[str, str]]:
-        """Listeye eklenebilecek kasalar: hesabı olanlar, etkin kasa ve listedeki kasaların yanında duranlar."""
+    def _bulunan_kasalar(self) -> list[dict[str, str]]:
+        """Listeye eklenebilecek kasalar (listede olmayanlar). Yalnızca okur; bkz. kasa_arama.py."""
         listede = {kasa_anahtari(k["kok"]): Path(k["kok"]) for k in self.kasalar.liste()["kasalar"]}
-        adaylar = [Path(h["kasa"]) for h in self.hesaplar.liste() if h.get("kasa")]
+        bilinen = [Path(h["kasa"]) for h in self.hesaplar.liste() if h.get("kasa")]
         if (etkin := yapilandirma.etkin_kasa()):
-            adaylar.append(etkin)
-        for klasor in dict.fromkeys(y.parent for y in [*listede.values(), *adaylar]):
-            with contextlib.suppress(OSError):
-                adaylar += sorted(x for x in klasor.iterdir() if (x / "kasa.toml").is_file())
-        sonuc: dict[str, dict[str, str]] = {}
-        for yol in adaylar:
-            anahtar = kasa_anahtari(yol)
-            if anahtar not in listede and anahtar not in sonuc:
-                with contextlib.suppress(HesapHatasi, OSError):
-                    kb = kasa_bilgisi(yol)
-                    sonuc[anahtar] = {"kok": kb["kok"], "ad": kb["ad"]}
-        return list(sonuc.values())
+            bilinen.append(etkin)
+        bilinen += [*yapilandirma.gecmis_kasalar(), *listede.values()]
+        return kasa_arama.bul(bilinen, haric=listede)
 
     def _yeni_kasa_yeri(self) -> str:
         """Yeni kasa klasörünün önerilen üst klasörü: son eklenen kasanınki, yoksa etkin kasanınki, yoksa ev klasörü."""
@@ -438,8 +429,12 @@ class Yonetim:
 
         @y.ekle("GET", "/api/kasalar/oneriler")
         async def oneriler(i: Istek) -> Cevap:
-            return Cevap.json({"oneriler": await asyncio.to_thread(self._oneriler), "klasor": self._yeni_kasa_yeri(),
-                               "port": await asyncio.to_thread(self.kasalar.bos_port)})
+            return Cevap.json({"klasor": self._yeni_kasa_yeri(), "port": await asyncio.to_thread(self.kasalar.bos_port)})
+
+        @y.ekle("GET", "/api/kasalar/bulunan")
+        async def bulunan(i: Istek) -> Cevap:
+            """Ayrı yol: arama birkaç saniye sürebilir, formlar beklemesin."""
+            return Cevap.json({"kasalar": await asyncio.to_thread(self._bulunan_kasalar)})
 
         @y.ekle("POST", "/api/kasalar/yeni")
         async def kasa_olustur(i: Istek) -> Cevap:

@@ -30,6 +30,8 @@ from test_yonetim import bos_port, kasa_kur  # noqa: E402
 adim, KOK, PAROLA = ortak.adim, ortak.KOK, "uzun-parola-123"
 os.environ["ASISTAN_BASLANGIC_KLASORU"] = str(KOK / "Baslangic")
 os.environ["PYTHONPATH"] = str(KOD)  # kasa süreçleri de bu kodu çalıştırsın
+os.environ["ASISTAN_KASA_ARAMA"] = str(KOK / "Kasalar")  # yalnızca geçici kasalar taransın
+os.environ["ASISTAN_TELEFON_OTOMATIK_YOK"] = "1"  # gerçek Tailscale ayarına dokunulmasın
 
 
 async def main(klasor: Path) -> int:  # noqa: C901
@@ -41,7 +43,7 @@ async def main(klasor: Path) -> int:  # noqa: C901
     ka.ayarla("kapi.yonetim_port", bos_port())
     (KOK / "Kasalar").mkdir()
     ana = kasa_kur(KOK / "Kasalar", "Ana Kasa", bos_port())
-    kasa_kur(KOK / "Kasalar", "Komşu", bos_port())
+    komsu = kasa_kur(KOK / "Kasalar", "Komşu", bos_port())
     y = Yonetim(KOK / "kapi", 0, ka)
     acilan: list[str] = []
     y.adres_ac = acilan.append
@@ -83,9 +85,12 @@ async def main(klasor: Path) -> int:  # noqa: C901
         await cek("bos")
         # var olan kasa: inceleme → ekle
         await tik("Var olan kasayı ekle")
-        await yaz("kok", str(ana.kok))
+        await yaz("kok", str(komsu.kok))
         await tik("Klasöre bak")
-        adim("inceleme", await var("Hesabı yok, yalnızca bu bilgisayarda açılır."))
+        adim("elle yazılan klasörün incelemesi", await var("Hesabı yok, yalnızca bu bilgisayarda açılır."))
+        adim("kasalar kendiliğinden bulunur", await s.bekle("document.querySelectorAll('.oneri').length === 1"))
+        await s.js("document.querySelector('.oneri').click()")  # incelenen listeden düşer, öteki kalır
+        adim("listeden seçilen incelenir", await s.bekle(f"document.querySelector('form[data-ekle]')?.closest('section').innerText.includes('Ana Kasa')"))
         await cek("ekle")
         await tik("Listeye ekle", "form[data-ekle] button")
         adim("eklenince kasanın sayfası", await var("Kasa kapalı") and await var("Ana Kasa"))

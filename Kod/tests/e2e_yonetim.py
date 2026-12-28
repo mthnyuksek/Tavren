@@ -29,6 +29,7 @@ from tavren.kapi import surecler  # noqa: E402
 
 KOK = Path(tempfile.mkdtemp(prefix="asistan_e2e_yonetim_"))
 os.environ["ASISTAN_YAPILANDIRMA"] = str(KOK / "yap")
+os.environ["ASISTAN_KASA_ARAMA"] = ""  # gerçek klasörler taranmasın
 os.environ["ASISTAN_ORTAK"] = str(KOK / "ortak")
 os.environ["ASISTAN_BASLANGIC_KLASORU"] = str(KOK / "Baslangic")
 os.environ["ASISTAN_UYARI_YOK"] = "1"
